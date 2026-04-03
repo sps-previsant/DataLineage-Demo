@@ -1,0 +1,875 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Adaptive Intelligence — Data Lineage Platform</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+
+:root{--bg:#0a0e1a;--bg2:#0f1424;--bg3:#151c30;--bg4:#1c2540;--border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.15);--text:#e8eaf0;--text2:#8892a4;--text3:#5a6477;--teal:#00d4a0;--teal2:#00a87e;--teal3:rgba(0,212,160,0.12);--purple:#7c6cf0;--purple2:rgba(124,108,240,0.15);--coral:#f06060;--coral2:rgba(240,96,96,0.12);--blue:#4da6ff;--blue2:rgba(77,166,255,0.12);--amber:#f0a040;--amber2:rgba(240,160,64,0.12);--green:#40c080;--green2:rgba(64,192,128,0.12);--radius:10px;--radius2:6px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+.header{display:flex;align-items:center;justify-content:space-between;padding:0 32px;height:58px;border-bottom:1px solid var(--border);background:var(--bg2);position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;letter-spacing:-0.02em}
+.logo-mark{width:28px;height:28px;background:linear-gradient(135deg,var(--teal),var(--purple));border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff}
+.logo-sub{font-size:11px;color:var(--text3);font-weight:400;letter-spacing:0.04em;margin-left:4px}
+.header-pills{display:flex;gap:8px}
+.pill{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:500;border:1px solid var(--border2);color:var(--text2)}
+.pill.live{border-color:var(--teal2);color:var(--teal)}
+.pill.live::before{content:'\u25CF';margin-right:5px;font-size:8px;animation:blink 1.5s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+.shell{display:flex;height:calc(100vh - 58px)}
+.sidebar{width:200px;min-width:200px;background:var(--bg2);border-right:1px solid var(--border);padding:20px 0;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.nav-section{padding:6px 16px 4px;font-size:10px;font-weight:600;color:var(--text3);letter-spacing:0.1em;text-transform:uppercase;margin-top:8px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 16px;font-size:13px;color:var(--text2);cursor:pointer;border-left:2px solid transparent;transition:all 0.15s}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:var(--bg3);color:var(--teal);border-left-color:var(--teal);font-weight:500}
+.nav-icon{font-size:14px;width:18px;text-align:center}
+.nav-badge{margin-left:auto;background:var(--teal3);color:var(--teal);font-size:10px;padding:1px 6px;border-radius:10px;font-weight:600}
+.main{flex:1;overflow-y:auto;padding:28px 32px;background:var(--bg)}
+.panel{display:none}.panel.active{display:block}
+.panel-title{font-size:20px;font-weight:600;letter-spacing:-0.02em;margin-bottom:4px}
+.panel-sub{font-size:13px;color:var(--text2);margin-bottom:24px}
+.metrics-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+.metric-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.metric-label{font-size:11px;color:var(--text3);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.05em}
+.metric-val{font-size:28px;font-weight:600;letter-spacing:-0.03em}
+.metric-sub{font-size:11px;color:var(--text3);margin-top:4px}
+.metric-card.accent{border-color:var(--teal2)}.metric-card.accent .metric-val{color:var(--teal)}
+.card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+.card-title{font-size:13px;font-weight:600;margin-bottom:4px}
+.section-label{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin:20px 0 10px}
+.badge{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:600;letter-spacing:0.02em}
+.b-src{background:var(--purple2);color:var(--purple);border:1px solid rgba(124,108,240,0.3)}
+.b-etl{background:var(--coral2);color:var(--coral);border:1px solid rgba(240,96,96,0.3)}
+.b-dw{background:var(--blue2);color:var(--blue);border:1px solid rgba(77,166,255,0.3)}
+.b-bi{background:var(--green2);color:var(--green);border:1px solid rgba(64,192,128,0.3)}
+.b-ai{background:var(--amber2);color:var(--amber);border:1px solid rgba(240,160,64,0.3)}
+.b-high{background:rgba(240,96,96,0.15);color:#f08080;border:1px solid rgba(240,96,96,0.3)}
+.b-med{background:var(--amber2);color:var(--amber);border:1px solid rgba(240,160,64,0.3)}
+.b-low{background:var(--green2);color:var(--green);border:1px solid rgba(64,192,128,0.3)}
+.b-pii{background:rgba(240,96,96,0.12);color:#ff9090;border:1px solid rgba(240,96,96,0.25)}
+.arch-wrap{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:16px;overflow:hidden}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.col-box{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.col-bad{border-color:rgba(240,96,96,0.3)}.col-good{border-color:rgba(0,212,160,0.3)}
+.col-head{font-size:13px;font-weight:600;margin-bottom:10px}
+.col-bad .col-head{color:#f08080}.col-good .col-head{color:var(--teal)}
+.col-list{list-style:none}.col-list li{font-size:12px;color:var(--text2);padding:3px 0 3px 14px;position:relative}
+.col-list li::before{content:'';position:absolute;left:0;top:9px;width:5px;height:5px;border-radius:50%}
+.col-bad .col-list li::before{background:#f08080}.col-good .col-list li::before{background:var(--teal)}
+.agent-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.agent-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:18px;position:relative;overflow:hidden}
+.agent-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.agent-1::before{background:var(--teal)}.agent-2::before{background:var(--purple)}.agent-3::before{background:var(--amber)}.agent-4::before{background:var(--blue)}
+.agent-name{font-size:13px;font-weight:600;margin-bottom:4px}
+.agent-status{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2);margin-bottom:14px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--teal);animation:blink 1.5s infinite}
+.prog-wrap{margin-bottom:8px}.prog-label{display:flex;justify-content:space-between;font-size:11px;color:var(--text2);margin-bottom:4px}
+.prog-track{height:4px;background:var(--bg4);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;border-radius:2px;transition:width 1.2s ease}
+.pf-teal{background:var(--teal)}.pf-purple{background:var(--purple)}.pf-amber{background:var(--amber)}.pf-blue{background:var(--blue)}.pf-coral{background:var(--coral)}
+.agent-log{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--text3);max-height:80px;overflow:hidden}
+.agent-log div{padding:1.5px 0}.agent-log div::before{content:'> ';color:var(--teal2);opacity:0.6}
+.src-panel{display:grid;grid-template-columns:230px 1fr;gap:14px}
+.src-tree{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:8px;overflow-y:auto;max-height:540px}
+.src-group-lbl{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;padding:10px 10px 4px}
+.src-file{padding:7px 10px;border-radius:var(--radius2);cursor:pointer;font-size:12px;display:flex;align-items:center;gap:8px;color:var(--text2);transition:all 0.12s;margin:1px 0}
+.src-file:hover{background:var(--bg4);color:var(--text)}.src-file.active{background:var(--teal3);color:var(--teal)}
+.src-code{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
+.src-code-hdr{padding:10px 16px;background:var(--bg3);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-shrink:0}
+.src-code-name{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--teal)}
+.src-code-body{overflow:auto;max-height:500px;flex:1}
+.src-code-body pre{font-family:'IBM Plex Mono',monospace;font-size:11.5px;line-height:1.7;color:var(--text2);padding:16px 20px;white-space:pre-wrap}
+.graph-canvas{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:14px;overflow:hidden}
+.graph-toolbar{padding:12px 16px;display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.gtab{padding:5px 12px;border-radius:20px;font-size:11px;font-weight:500;border:1px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer;transition:all 0.15s}
+.gtab.active{background:var(--teal3);color:var(--teal);border-color:var(--teal2)}.gtab:hover:not(.active){color:var(--text)}
+.gnode{cursor:pointer;transition:opacity 0.15s}.gnode:hover rect{filter:brightness(1.25)}
+.node-detail{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);padding:18px;margin-bottom:16px;display:none}
+.node-detail.show{display:block}
+.nd-title{font-size:14px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.nd-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.nd-row{font-size:12px}.nd-key{color:var(--text3);margin-bottom:1px}.nd-val{color:var(--text);font-family:'IBM Plex Mono',monospace;font-size:11px}
+.nl-bar{display:flex;gap:10px;margin-bottom:12px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);padding:6px 6px 6px 16px;align-items:center;transition:border-color 0.2s}
+.nl-bar:focus-within{border-color:var(--teal2)}
+.nl-bar input{flex:1;background:none;border:none;outline:none;font-family:'IBM Plex Sans',sans-serif;font-size:14px;color:var(--text)}
+.nl-bar input::placeholder{color:var(--text3)}
+.nl-btn{padding:8px 18px;background:var(--teal);color:#0a0e1a;border:none;border-radius:7px;font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer}
+.nl-btn:hover{background:var(--teal2)}.nl-btn:disabled{opacity:0.4;cursor:not-allowed}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.chip{padding:5px 12px;border-radius:20px;font-size:12px;color:var(--text2);border:1px solid var(--border2);background:var(--bg3);cursor:pointer;transition:all 0.15s}
+.chip:hover{color:var(--teal);border-color:var(--teal2);background:var(--teal3)}
+.response-area{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:18px;min-height:90px;font-size:13px;line-height:1.8;color:var(--text2);margin-bottom:14px;white-space:pre-wrap}
+.response-area.loaded{color:var(--text)}
+.cursor{display:inline-block;width:2px;height:14px;background:var(--teal);margin-left:2px;vertical-align:text-bottom;animation:blink 0.7s infinite}
+.lineage-path{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:14px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.lp-node{padding:6px 12px;border-radius:var(--radius2);font-size:12px;font-weight:500;border:1px solid transparent}
+.lp-arrow{color:var(--text3);font-size:16px}
+.cypher-block{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:14px}
+.cypher-header{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px}
+.cypher-block pre{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--teal);white-space:pre-wrap;line-height:1.6}
+.change-select-row{display:flex;gap:10px;margin-bottom:16px}
+.change-select-row select,.fle-select{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);color:var(--text);font-family:'IBM Plex Sans',sans-serif;font-size:13px;padding:10px 14px;outline:none;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235a6477' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+.change-select-row select{flex:1}.fle-select{flex:1;min-width:200px}
+.analyze-btn,.trace-btn{padding:10px 22px;background:var(--teal);color:#0a0e1a;border:none;border-radius:var(--radius);font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.analyze-btn:hover,.trace-btn:hover{background:var(--teal2)}
+.impact-summary{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);padding:16px;font-size:13px;line-height:1.7;margin-bottom:14px;display:none}
+.impact-table-wrap{overflow-x:auto;margin-bottom:14px;display:none}
+.impact-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.impact-table th{text-align:left;padding:8px 12px;color:var(--text3);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid var(--border2);white-space:nowrap}
+.impact-table td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+.impact-table tr:hover td{background:var(--bg3)}
+.impact-table td code{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--teal);background:var(--teal3);padding:2px 6px;border-radius:4px}
+.impact-table td.sys{color:var(--text2);font-size:12px}.impact-table td.own{color:var(--text3);font-size:11.5px}
+.rem-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:18px;display:none}
+.rem-card ol{padding-left:18px}.rem-card li{font-size:12.5px;color:var(--text2);padding:4px 0;line-height:1.5}
+.rem-card li strong{color:var(--coral)}
+.fle-toolbar{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.fle-view-btns{display:flex;gap:4px}
+.fle-vbtn{padding:8px 14px;font-size:12px;font-weight:500;cursor:pointer;border-radius:var(--radius2);border:1px solid var(--border2);background:var(--bg3);color:var(--text2);font-family:'IBM Plex Sans',sans-serif;transition:all 0.15s}
+.fle-vbtn.active{background:var(--teal3);color:var(--teal);border-color:var(--teal2)}
+.flow-canvas{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:16px}
+.flow-canvas svg{display:block}
+@keyframes dash-flow{to{stroke-dashoffset:-20}}
+.flow-line-active{stroke-dasharray:6 4;animation:dash-flow 0.9s linear infinite}
+.fle-details{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.fle-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.fle-card-title{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:10px}
+.fle-row{display:flex;justify-content:space-between;align-items:flex-start;padding:5px 0;border-bottom:1px solid var(--border);font-size:12px}
+.fle-row:last-child{border-bottom:none}
+.fle-key{color:var(--text3);flex-shrink:0;margin-right:8px}.fle-val{color:var(--text);font-family:'IBM Plex Mono',monospace;font-size:11px;text-align:right}
+.fle-val.teal{color:var(--teal)}.fle-val.amber{color:var(--amber)}.fle-val.coral{color:var(--coral)}
+.hop-strip{display:flex;overflow-x:auto;margin-bottom:14px;padding-bottom:6px}
+.hop-card{flex-shrink:0;width:175px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;margin-right:6px;cursor:pointer;transition:border-color 0.15s;position:relative}
+.hop-card:hover{border-color:var(--border2)}.hop-card.selected{border-color:var(--teal2);background:var(--bg4)}
+.hop-card::after{content:'\2192';position:absolute;right:-16px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:14px}
+.hop-card:last-child::after{display:none}
+.hop-num{font-size:10px;color:var(--text3);margin-bottom:3px}.hop-field{font-size:12px;font-weight:600;font-family:'IBM Plex Mono',monospace;margin-bottom:2px}
+.hop-system{font-size:10px;color:var(--text2);margin-bottom:6px}
+.hop-transform{font-size:10px;color:var(--text3);border-top:1px solid var(--border);padding-top:5px;line-height:1.4}
+.hop-transform span{color:var(--amber)}
+.hop-detail{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius);padding:16px;margin-bottom:14px;display:none}
+.hd-title{font-size:13px;font-weight:600;color:var(--teal);margin-bottom:8px}
+.hd-body{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--text2);line-height:1.8}
+.ver-table{width:100%;font-size:12px;border-collapse:collapse}
+.ver-table th{text-align:left;padding:6px 10px;color:var(--text3);font-size:10px;text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid var(--border2)}
+.ver-table td{padding:7px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+.ver-table tr:last-child td{border-bottom:none}
+.ver-change{font-size:11px;color:var(--text2)}.ver-change.breaking{color:var(--coral)}
+.mcp-strip{background:linear-gradient(90deg,rgba(0,212,160,0.08),rgba(124,108,240,0.08));border:1px solid rgba(0,212,160,0.2);border-radius:var(--radius);padding:14px 20px;display:flex;align-items:center;gap:16px;margin-top:8px;flex-wrap:wrap}
+.mcp-label{font-size:12px;font-weight:600;color:var(--teal);white-space:nowrap}
+.mcp-desc{font-size:12px;color:var(--text2)}.mcp-tags{display:flex;flex-wrap:wrap;gap:5px;margin-left:auto}
+.mcp-tag{padding:3px 8px;font-size:11px;border-radius:4px;background:var(--bg4);color:var(--text3);border:1px solid var(--border)}
+.cf-item{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--border)}
+.cf-item:last-child{border-bottom:none}
+.cf-icon{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.cf-warn{background:var(--amber2);color:var(--amber)}.cf-ok{background:var(--green2);color:var(--green)}
+.cf-body{font-size:12px;line-height:1.4}.cf-time{font-size:10px;color:var(--text3);margin-top:2px}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-track{background:var(--bg2)}::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:3px}
+@media(max-width:900px){.metrics-row{grid-template-columns:1fr 1fr}.agent-grid{grid-template-columns:1fr}.two-col{grid-template-columns:1fr}.sidebar{width:52px;min-width:52px}.nav-item span:not(.nav-icon):not(.nav-badge){display:none}.nav-section{display:none}.nav-badge{display:none}.main{padding:20px 16px}.src-panel{grid-template-columns:1fr}}
+
+</style></head><body>
+<header class="header">
+  <div class="logo"><div class="logo-mark">AI</div>Adaptive Intelligence<span class="logo-sub">Data Lineage Platform</span></div>
+  <div class="header-pills">
+    <span class="pill live">Graph online</span>
+    <span class="pill" id="hd-nodes">123 nodes</span>
+    <span class="pill" id="hd-edges">131 edges</span>
+    <span class="pill" style="color:var(--coral)">13 PII fields</span>
+  </div>
+</header>
+<div class="shell">
+<nav class="sidebar">
+  <div class="nav-section">Platform</div>
+  <div class="nav-item active" onclick="showPanel('overview',this)"><span class="nav-icon">&#9672;</span><span>Overview</span></div>
+  <div class="nav-item" onclick="showPanel('agents',this)"><span class="nav-icon">&#9881;</span><span>AI Agents</span><span class="nav-badge">4</span></div>
+  <div class="nav-item" onclick="showPanel('sources',this)"><span class="nav-icon">&#128194;</span><span>Source Files</span></div>
+  <div class="nav-item" onclick="showPanel('graph',this)"><span class="nav-icon">&#11041;</span><span>Graph DB</span></div>
+  <div class="nav-section">Intelligence</div>
+  <div class="nav-item" onclick="showPanel('nlquery',this)"><span class="nav-icon">&#128172;</span><span>NL Query</span></div>
+  <div class="nav-item" onclick="showPanel('impact',this)"><span class="nav-icon">&#9889;</span><span>Impact Analysis</span></div>
+  <div class="nav-item" onclick="showPanel('fieldlineage',this)"><span class="nav-icon">&#11020;</span><span>Field Lineage</span><span class="nav-badge">&#9733;</span></div>
+  <div class="nav-section">Value</div>
+  <div class="nav-item" onclick="showPanel('mcp',this)"><span class="nav-icon">&#11042;</span><span>MCP / RDBMS</span></div>
+</nav>
+<main class="main">
+<!-- OVERVIEW -->
+<div id="panel-overview" class="panel active">
+<div class="panel-title">Cross-System Data Lineage</div>
+<div class="panel-sub">Real metadata parsed from COBOL copybooks, Informatica mappings, Python ETL scripts, Snowflake DDL, and Oracle stored procedures &#8212; connected in a living knowledge graph.</div>
+<div class="metrics-row">
+  <div class="metric-card accent"><div class="metric-label">Graph nodes</div><div class="metric-val">123</div><div class="metric-sub">fields &#183; tables &#183; jobs &#183; mappings</div></div>
+  <div class="metric-card"><div class="metric-label">Lineage edges</div><div class="metric-val">131</div><div class="metric-sub">transformation relationships</div></div>
+  <div class="metric-card"><div class="metric-label">Systems connected</div><div class="metric-val">5</div><div class="metric-sub">COBOL &#183; Infa &#183; Python &#183; SF &#183; Oracle</div></div>
+  <div class="metric-card"><div class="metric-label">PII fields tracked</div><div class="metric-val" style="color:var(--coral)">13</div><div class="metric-sub">across all source systems</div></div>
+</div>
+<div class="section-label">Platform architecture</div>
+<div class="arch-wrap">
+<svg width="100%" viewBox="0 0 820 210" xmlns="http://www.w3.org/2000/svg" style="font-family:'IBM Plex Sans',sans-serif;">
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#5a6477" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect x="10" y="55" width="125" height="120" rx="8" fill="#1c2540" stroke="#2d3a5a" stroke-width="1"/>
+<text x="72" y="78" fill="#8892a4" font-size="10" text-anchor="middle" font-weight="600" letter-spacing="0.06em">SOURCES</text>
+<rect x="20" y="88" width="105" height="22" rx="4" fill="#25305a" stroke="#3d4a7a" stroke-width="0.5"/><text x="72" y="103" fill="#9898d8" font-size="11" text-anchor="middle">COBOL / VSAM / DB2</text>
+<rect x="20" y="116" width="105" height="22" rx="4" fill="#25305a" stroke="#3d4a7a" stroke-width="0.5"/><text x="72" y="131" fill="#9898d8" font-size="11" text-anchor="middle">Oracle / SAP / APIs</text>
+<rect x="20" y="144" width="105" height="22" rx="4" fill="#25305a" stroke="#3d4a7a" stroke-width="0.5"/><text x="72" y="159" fill="#9898d8" font-size="11" text-anchor="middle">Flat Files / SFTP</text>
+<line x1="136" y1="115" x2="160" y2="115" stroke="#5a6477" stroke-width="1" marker-end="url(#a)"/>
+<rect x="160" y="55" width="130" height="120" rx="8" fill="#1c2540" stroke="#f06060" stroke-width="1" stroke-opacity="0.4"/>
+<text x="225" y="78" fill="#f08080" font-size="10" text-anchor="middle" font-weight="600" letter-spacing="0.06em">AI AGENTS</text>
+<rect x="170" y="88" width="110" height="20" rx="4" fill="#2d1a2a" stroke="#f06060" stroke-width="0.5" stroke-opacity="0.4"/><text x="225" y="102" fill="#f08080" font-size="10.5" text-anchor="middle">&#9312; Discovery &amp; Parsing</text>
+<rect x="170" y="113" width="110" height="20" rx="4" fill="#2d1a2a" stroke="#f06060" stroke-width="0.5" stroke-opacity="0.4"/><text x="225" y="127" fill="#f08080" font-size="10.5" text-anchor="middle">&#9313; Graph Builder</text>
+<rect x="170" y="138" width="110" height="20" rx="4" fill="#2d1a2a" stroke="#f06060" stroke-width="0.5" stroke-opacity="0.4"/><text x="225" y="152" fill="#f08080" font-size="10.5" text-anchor="middle">&#9314; Change Detection</text>
+<line x1="291" y1="115" x2="315" y2="115" stroke="#5a6477" stroke-width="1" marker-end="url(#a)"/>
+<rect x="315" y="55" width="150" height="120" rx="8" fill="#1c2540" stroke="#00d4a0" stroke-width="1" stroke-opacity="0.5"/>
+<text x="390" y="78" fill="#00d4a0" font-size="10" text-anchor="middle" font-weight="600" letter-spacing="0.06em">GRAPH DATABASE</text>
+<text x="390" y="100" fill="#8892a4" font-size="11" text-anchor="middle">Neo4j / Amazon Neptune</text>
+<text x="390" y="118" fill="#5a6477" font-size="10.5" text-anchor="middle" id="ov-node-count">123 nodes &#183; 131 edges</text>
+<text x="390" y="134" fill="#5a6477" font-size="10.5" text-anchor="middle">DEFINES &#183; FEEDS_INTO</text>
+<text x="390" y="150" fill="#5a6477" font-size="10.5" text-anchor="middle">LOADS_INTO &#183; CALLS</text>
+<text x="390" y="165" fill="#00a87e" font-size="10.5" text-anchor="middle">&#9315; Query &amp; Impact Agent</text>
+<line x1="466" y1="115" x2="490" y2="115" stroke="#5a6477" stroke-width="1" marker-end="url(#a)"/>
+<rect x="490" y="55" width="130" height="120" rx="8" fill="#1c2540" stroke="#7c6cf0" stroke-width="1" stroke-opacity="0.5"/>
+<text x="555" y="78" fill="#9d8ff8" font-size="10" text-anchor="middle" font-weight="600" letter-spacing="0.06em">GEN AI LAYER</text>
+<rect x="500" y="88" width="110" height="20" rx="4" fill="#1e1a38" stroke="#7c6cf0" stroke-width="0.5" stroke-opacity="0.4"/><text x="555" y="102" fill="#9d8ff8" font-size="10.5" text-anchor="middle">NL &#8594; Cypher query</text>
+<rect x="500" y="113" width="110" height="20" rx="4" fill="#1e1a38" stroke="#7c6cf0" stroke-width="0.5" stroke-opacity="0.4"/><text x="555" y="127" fill="#9d8ff8" font-size="10.5" text-anchor="middle">Impact narration</text>
+<rect x="500" y="138" width="110" height="20" rx="4" fill="#1e1a38" stroke="#7c6cf0" stroke-width="0.5" stroke-opacity="0.4"/><text x="555" y="152" fill="#9d8ff8" font-size="10.5" text-anchor="middle">Auto-docs &#183; PII scan</text>
+<line x1="621" y1="115" x2="645" y2="115" stroke="#5a6477" stroke-width="1" marker-end="url(#a)"/>
+<rect x="645" y="55" width="165" height="120" rx="8" fill="#1c2540" stroke="#4da6ff" stroke-width="1" stroke-opacity="0.4"/>
+<text x="727" y="78" fill="#4da6ff" font-size="10" text-anchor="middle" font-weight="600" letter-spacing="0.06em">USERS</text>
+<text x="727" y="100" fill="#8892a4" font-size="11" text-anchor="middle">Business Analysts</text>
+<text x="727" y="118" fill="#8892a4" font-size="11" text-anchor="middle">ETL Developers</text>
+<text x="727" y="136" fill="#8892a4" font-size="11" text-anchor="middle">Compliance Officers</text>
+<text x="727" y="154" fill="#8892a4" font-size="11" text-anchor="middle">Data Scientists &#183; CFO</text>
+<rect x="10" y="188" width="800" height="18" rx="4" fill="rgba(0,212,160,0.06)" stroke="rgba(0,212,160,0.25)" stroke-width="0.5"/>
+<text x="410" y="200" fill="#00a87e" font-size="10.5" text-anchor="middle" font-weight="600" letter-spacing="0.04em">Model Context Protocol (MCP) &#8212; unified integration fabric connecting all agents to all systems</text>
+</svg>
+</div>
+<div class="section-label">Source systems scanned (real parsed metadata)</div>
+<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:20px">
+<div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:14px;border-top:2px solid var(--purple)"><div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">COBOL / Mainframe</div><div style="font-size:24px;font-weight:600;color:var(--purple);margin-bottom:4px">44</div><div style="font-size:11px;color:var(--text3)">nodes parsed</div></div>
+<div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:14px;border-top:2px solid var(--coral)"><div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">Informatica</div><div style="font-size:24px;font-weight:600;color:var(--coral);margin-bottom:4px">38</div><div style="font-size:11px;color:var(--text3)">nodes parsed</div></div>
+<div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:14px;border-top:2px solid var(--blue)"><div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">Python</div><div style="font-size:24px;font-weight:600;color:var(--blue);margin-bottom:4px">12</div><div style="font-size:11px;color:var(--text3)">nodes parsed</div></div>
+<div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:14px;border-top:2px solid var(--teal)"><div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">Snowflake</div><div style="font-size:24px;font-weight:600;color:var(--teal);margin-bottom:4px">28</div><div style="font-size:11px;color:var(--text3)">nodes parsed</div></div>
+<div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:14px;border-top:2px solid var(--amber)"><div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">Oracle</div><div style="font-size:24px;font-weight:600;color:var(--amber);margin-bottom:4px">1</div><div style="font-size:11px;color:var(--text3)">nodes parsed</div></div>
+</div>
+<div class="two-col">
+<div class="col-box col-bad"><div class="col-head">&#10005; Traditional lineage tools</div><ul class="col-list"><li>Cover only 1&#8211;2 layers (ETL only or DW only)</li><li>Cannot parse COBOL copybooks, JCL, or VSAM</li><li>Manual metadata entry &#8212; outdated immediately</li><li>Six-figure licensing, multi-year implementation</li><li>Static snapshots, not living graphs</li><li>No natural language interface for business users</li></ul></div>
+<div class="col-box col-good"><div class="col-head">&#10003; Adaptive Intelligence approach</div><ul class="col-list"><li>All 5 layers in a single knowledge graph</li><li>AI Agents parse COBOL, Informatica XML, Python AST, SQL DDL</li><li>Living graph &#8212; change detection keeps it fresh</li><li>Fraction of traditional cost; value in 6&#8211;8 weeks</li><li>Always current &#8212; automated discovery on change</li><li>Plain English queries via Claude Sonnet Gen AI</li></ul></div>
+</div>
+<div class="mcp-strip"><span class="mcp-label">MCP Integration Fabric</span><span class="mcp-desc">Connects all agents to source systems and graph in real time</span><div class="mcp-tags"><span class="mcp-tag">COBOL MCP</span><span class="mcp-tag">Informatica MCP</span><span class="mcp-tag">Python AST MCP</span><span class="mcp-tag">Snowflake MCP</span><span class="mcp-tag">Oracle MCP</span><span class="mcp-tag">Neo4j MCP</span></div></div>
+</div>
+<!-- AGENTS -->
+<div id="panel-agents" class="panel">
+<div class="panel-title">AI Agents</div>
+<div class="panel-sub">Four specialist agents powered by the Adaptive Intelligence framework, each writing to the shared Neo4j lineage graph via MCP.</div>
+<div class="agent-grid">
+<div class="agent-card agent-1">
+<div class="agent-name">&#9312; Discovery Agent</div>
+<div class="agent-status"><span class="dot" style="background:var(--teal)"></span>Running &#8212; scanning sample_sources/</div>
+<div class="prog-wrap"><div class="prog-label"><span>COBOL copybooks (2 files)</span><span>100%</span></div><div class="prog-track"><div class="prog-fill pf-teal" style="width:100%"></div></div></div>
+<div class="prog-wrap"><div class="prog-label"><span>Informatica XML (1 mapping)</span><span>100%</span></div><div class="prog-track"><div class="prog-fill pf-teal" style="width:100%"></div></div></div>
+<div class="prog-wrap"><div class="prog-label"><span>Python AST (1 script)</span><span>100%</span></div><div class="prog-track"><div class="prog-fill pf-teal" style="width:100%"></div></div></div>
+<div class="prog-wrap"><div class="prog-label"><span>Snowflake DDL (3 files)</span><span>100%</span></div><div class="prog-track"><div class="prog-fill pf-teal" style="width:100%"></div></div></div>
+<div class="prog-wrap"><div class="prog-label"><span>Oracle Procs (1 file)</span><span>100%</span></div><div class="prog-track"><div class="prog-fill pf-teal" style="width:100%"></div></div></div>
+<div class="agent-log">
+<div>Parsed CLMCPY01.cpy &#8212; 19 fields, 3 PII detected</div>
+<div>Parsed POLCPY01.cpy &#8212; 16 fields, 4 PII (SSN, DOB, Name)</div>
+<div>Parsed CLMPRC00.cbl &#8212; 2 COPY, 2 CALL statements</div>
+<div>Parsed m_Policy_Claims.xml &#8212; 4 transforms, 6 connectors</div>
+<div>AST: transform_claims.py &#8212; 9 functions, 1 PII handler</div>
+<div>DDL: FCT_CLAIMS &#8212; 25 columns, 2 PII flagged</div>
+</div></div>
+<div class="agent-card agent-2">
+<div class="agent-name">&#9313; Graph Builder Agent</div>
+<div class="agent-status"><span class="dot" style="background:var(--purple)"></span>Synced &#8212; last write 2s ago</div>
+<div class="prog-wrap"><div class="prog-label"><span>Node resolution</span><span>123 nodes</span></div><div class="prog-track"><div class="prog-fill pf-purple" style="width:100%"></div></div></div>
+<div class="prog-wrap"><div class="prog-label"><span>Edge construction</span><span>131 edges</span></div><div class="prog-track"><div class="prog-fill pf-purple" style="width:100%"></div></div></div>
+<div class="prog-wrap"><div class="prog-label"><span>Name resolution (AI)</span><span>94%</span></div><div class="prog-track"><div class="prog-fill pf-purple" style="width:94%"></div></div></div>
+<div class="prog-wrap"><div class="prog-label"><span>PII classification</span><span>13 flagged</span></div><div class="prog-track"><div class="prog-fill pf-coral" style="width:100%"></div></div></div>
+<div class="agent-log">
+<div>CT-CLAIM-AMT &#8596; CLAIM_AMT_USD resolved (0.96)</div>
+<div>CT-POLICY-NO &#8596; POLICY_ID resolved (0.97)</div>
+<div>normalize_amount() &#8594; FCT_CLAIMS.CLAIM_AMT edge created</div>
+<div>SP_CLAIMS_SUMMARY &#8594; RPT_CLAIMS_SUMMARY edge</div>
+</div></div>
+<div class="agent-card agent-3">
+<div class="agent-name">&#9314; Change Detection Agent</div>
+<div class="agent-status"><span class="dot" style="background:var(--amber)"></span>Watching &#8212; poll interval 60s</div>
+<div class="prog-wrap"><div class="prog-label"><span>COBOL / JCL watch</span><span>Active</span></div><div class="prog-track"><div class="prog-fill pf-amber" style="width:100%"></div></div></div>
+<div class="prog-wrap"><div class="prog-label"><span>Informatica repo watch</span><span>Active</span></div><div class="prog-track"><div class="prog-fill pf-amber" style="width:100%"></div></div></div>
+<div class="prog-wrap"><div class="prog-label"><span>Git repo watch (Python)</span><span>Active</span></div><div class="prog-track"><div class="prog-fill pf-amber" style="width:100%"></div></div></div>
+<div class="prog-wrap"><div class="prog-label"><span>DDL event stream (Oracle)</span><span>Active</span></div><div class="prog-track"><div class="prog-fill pf-amber" style="width:100%"></div></div></div>
+<div class="agent-log">
+<div>FCT_CLAIMS DDL: ETL_BATCH_ID added &#8212; graph updated</div>
+<div>VW_CLAIMS_DASHBOARD: stale &#8212; re-scan queued</div>
+</div></div>
+<div class="agent-card agent-4">
+<div class="agent-name">&#9315; Query &amp; Impact Agent</div>
+<div class="agent-status"><span class="dot" style="background:var(--blue)"></span>Ready &#8212; Claude Sonnet via Anthropic API</div>
+<div class="prog-wrap"><div class="prog-label"><span>NL &#8594; Cypher translation</span><span>Ready</span></div><div class="prog-track"><div class="prog-fill pf-blue" style="width:100%"></div></div></div>
+<div class="prog-wrap"><div class="prog-label"><span>Impact narration</span><span>Ready</span></div><div class="prog-track"><div class="prog-fill pf-blue" style="width:100%"></div></div></div>
+<div class="prog-wrap"><div class="prog-label"><span>GDPR doc generation</span><span>Ready</span></div><div class="prog-track"><div class="prog-fill pf-blue" style="width:100%"></div></div></div>
+<div class="prog-wrap"><div class="prog-label"><span>Graph context loaded</span><span>123 nodes</span></div><div class="prog-track"><div class="prog-fill pf-teal" style="width:100%"></div></div></div>
+<div class="agent-log">
+<div>System prompt: 123 nodes, 131 edges loaded</div>
+<div>Key path: CT-CLAIM-AMT &#8594; FCT_CLAIMS.CLAIM_AMT_USD</div>
+<div>PII registry: 13 fields in context</div>
+<div>Ready for natural language queries</div>
+</div></div>
+</div></div>
+<!-- SOURCE FILES -->
+<div id="panel-sources" class="panel">
+<div class="panel-title">Source Files</div>
+<div class="panel-sub">Real enterprise source files parsed by the Discovery Agent. Click any file to inspect its contents with syntax highlighting and the lineage metadata extracted from it.</div>
+<div class="src-panel">
+  <div class="src-tree" id="src-tree-el"><div style="color:var(--text3);font-size:12px;padding:8px">Loading...</div></div>
+  <div class="src-code" id="src-code-el">
+    <div class="src-code-hdr"><span class="src-code-name" id="src-fname">&#8592; Select a file</span><span id="src-fbadge"></span><span style="margin-left:auto;font-size:11px;color:var(--text3)" id="src-fmeta"></span></div>
+    <div class="src-code-body" id="src-code-body"><pre style="color:var(--text3);padding:30px">Select a file from the tree to view its contents and extracted lineage metadata.</pre></div>
+  </div>
+</div></div>
+<!-- GRAPH -->
+<div id="panel-graph" class="panel">
+<div class="panel-title">Graph Database</div>
+<div class="panel-sub">Live Neo4j-format lineage graph built from real parsed metadata. Click any node to inspect properties and upstream/downstream connections.</div>
+<div class="graph-canvas">
+  <div class="graph-toolbar">
+    <span style="font-size:11px;color:var(--text3);margin-right:4px">Layer:</span>
+    <button class="gtab active" onclick="filterGraph('all',this)">All</button>
+    <button class="gtab" onclick="filterGraph('cobol',this)">COBOL</button>
+    <button class="gtab" onclick="filterGraph('informatica',this)">Informatica</button>
+    <button class="gtab" onclick="filterGraph('python',this)">Python</button>
+    <button class="gtab" onclick="filterGraph('snowflake',this)">Snowflake</button>
+    <button class="gtab" onclick="filterGraph('oracle',this)">Oracle</button>
+    <span style="margin-left:auto;font-size:11px;color:var(--text3)" id="graph-sel-info">Click a node for details</span>
+  </div>
+  <svg id="lineage-svg" width="100%" viewBox="0 0 860 310" xmlns="http://www.w3.org/2000/svg" style="font-family:'IBM Plex Mono',monospace;"></svg>
+</div>
+<div class="node-detail" id="node-detail"><div class="nd-title" id="nd-title"></div><div class="nd-grid" id="nd-grid"></div></div>
+<div class="section-label">Auto-generated Cypher (Graph Builder Agent)</div>
+<div class="cypher-block"><div class="cypher-header">Neo4j &#8212; Field lineage path: CT-CLAIM-AMT &#8594; FCT_CLAIMS.CLAIM_AMT_USD_NORMALIZED</div><pre>MATCH path = (src:Field {name: 'CT-CLAIM-AMT', system: 'COBOL'})
+  -[:DEFINES|FEEDS_INTO|LOADS_INTO|CALLS*1..8]-&gt;
+  (downstream)
+RETURN downstream.name, downstream.system, downstream.node_type,
+       length(path) AS hops
+ORDER BY hops ASC
+// CT-CLAIM-AMT &#8594; CLMCPY01 &#8594; m_Policy_Claims &#8594; EXP_CLEANSE_DATES
+//   &#8594; normalize_amount() &#8594; FCT_CLAIMS.CLAIM_AMT_USD_NORMALIZED</pre></div>
+</div>
+<!-- NL QUERY -->
+<div id="panel-nlquery" class="panel">
+<div class="panel-title">Natural Language Query</div>
+<div class="panel-sub">Ask anything about your data lineage in plain English. Powered by Claude Sonnet &#8212; with full access to the real parsed lineage graph as context.</div>
+<div class="nl-bar"><input id="nl-input" placeholder="e.g. Where does CT-CLAIM-AMT originate and what does it feed?" onkeydown="if(event.key==='Enter')runNL()"><button class="nl-btn" onclick="runNL()" id="nl-btn">Ask &#8594;</button></div>
+<div class="chips">
+  <span class="chip" onclick="setQ('Where does CT-CLAIM-AMT originate and what are its downstream consumers?')">CT-CLAIM-AMT full lineage</span>
+  <span class="chip" onclick="setQ('What will break if we rename CT-POLICY-NO in the COBOL copybook?')">Impact: rename CT-POLICY-NO</span>
+  <span class="chip" onclick="setQ('Which PII fields flow through Informatica m_Policy_Claims?')">PII in Informatica mapping</span>
+  <span class="chip" onclick="setQ('What does normalize_amount() do and what fields does it read and write?')">Python normalize_amount()</span>
+  <span class="chip" onclick="setQ('What is the full lineage of FCT_CLAIMS.CLAIM_AMT_USD_NORMALIZED?')">FCT_CLAIMS column lineage</span>
+  <span class="chip" onclick="setQ('Generate GDPR Article 30 documentation for the claims data domain')">GDPR Article 30 report</span>
+</div>
+<div class="response-area" id="nl-response">Ask a question about your data lineage above, or click a suggested query to get started.</div>
+<div class="lineage-path" id="nl-path" style="display:none"><div id="lp-nodes" style="display:flex;align-items:center;flex-wrap:wrap;gap:6px"></div></div>
+<div class="cypher-block" id="nl-cypher" style="display:none"><div class="cypher-header">Generated Cypher Query (Neo4j)</div><pre id="cypher-pre"></pre></div>
+</div>
+<!-- IMPACT -->
+<div id="panel-impact" class="panel">
+<div class="panel-title">Impact Analysis</div>
+<div class="panel-sub">Select a field or asset from the real parsed graph and instantly see all downstream dependencies with impact severity and a remediation sequence.</div>
+<div class="change-select-row">
+<select id="impact-sel">
+  <option value="clam">COBOL: CT-CLAIM-AMT (CLMCPY01 &#8212; key financial field)</option>
+  <option value="polno">COBOL: CT-POLICY-NO (CLMCPY01 &#8212; PII field)</option>
+  <option value="infa">Informatica: m_Policy_Claims mapping</option>
+  <option value="pyfn">Python: normalize_amount() in transform_claims.py</option>
+  <option value="fct">Snowflake: FCT_CLAIMS table (schema change)</option>
+  <option value="sp">Snowflake: SP_CLAIMS_SUMMARY stored procedure</option>
+  <option value="ora">Oracle: SP_POLICY_EXTRACT stored procedure</option>
+</select>
+<button class="analyze-btn" onclick="runImpact()">&#9889; Analyze Impact</button>
+</div>
+<div class="impact-summary" id="impact-summary"></div>
+<div class="impact-table-wrap" id="impact-table-wrap"><table class="impact-table"><thead><tr><th>Asset</th><th>System</th><th>Type</th><th>Impact</th><th>Owner</th><th>Action required</th></tr></thead><tbody id="impact-tbody"></tbody></table></div>
+<div class="rem-card" id="rem-card"><div class="card-title" style="margin-bottom:12px">Recommended remediation sequence</div><ol id="rem-list"></ol></div>
+</div>
+<!-- FIELD LINEAGE -->
+<div id="panel-fieldlineage" class="panel">
+<div class="panel-title">Field Lineage Explorer</div>
+<div class="panel-sub">Drill into the complete end-to-end journey of any field &#8212; from its COBOL PIC definition through every transformation to its final BI or ML consumer. Click any hop node for full transformation detail.</div>
+<div class="fle-toolbar">
+<select class="fle-select" id="fle-field-sel" onchange="loadFieldLineage()">
+  <option value="clam_amt">CT-CLAIM-AMT &#8594; FCT_CLAIMS.CLAIM_AMT_USD_NORMALIZED &#8594; Tableau</option>
+  <option value="policy_no">CT-POLICY-NO &#8594; POLICY_ID_STD &#8594; DIM_POLICY (PII traced)</option>
+  <option value="paid_amt">CT-PAID-AMT &#8594; FCT_CLAIMS.LOSS_RATIO (derived)</option>
+  <option value="loss_date">CT-LOSS-DT &#8594; LOSS_DATE &#8594; CLAIM_AGE_BUCKET</option>
+  <option value="claimant">CT-CLAIMANT-ID &#8594; CLAIMANT_KEY_MASKED (PII suppression)</option>
+</select>
+<div class="fle-view-btns">
+  <button class="fle-vbtn active" id="vbtn-flow" onclick="setView('flow',this)">Flow diagram</button>
+  <button class="fle-vbtn" id="vbtn-hops" onclick="setView('hops',this)">Hop detail</button>
+  <button class="fle-vbtn" id="vbtn-history" onclick="setView('history',this)">Change history</button>
+</div>
+<button class="trace-btn" onclick="loadFieldLineage()">&#8634; Trace</button>
+</div>
+<div id="fle-view-flow">
+  <div class="flow-canvas"><svg id="fle-svg" width="100%" xmlns="http://www.w3.org/2000/svg" style="font-family:'IBM Plex Mono',monospace;"></svg></div>
+  <div class="fle-details" id="fle-meta-cards"></div>
+</div>
+<div id="fle-view-hops" style="display:none">
+  <div class="hop-strip" id="hop-strip"></div>
+  <div class="hop-detail" id="hop-detail"><div class="hd-title" id="hd-hop-title"></div><div class="hd-body" id="hd-hop-body"></div></div>
+  <div class="fle-details" id="fle-meta-cards2"></div>
+</div>
+<div id="fle-view-history" style="display:none">
+  <div class="card"><div class="card-title">Field change history</div><div class="card-sub">All recorded modifications across systems detected by the Change Detection Agent</div>
+  <table class="ver-table"><thead><tr><th>Date</th><th>System</th><th>Change</th><th>Author</th><th>Impact</th></tr></thead><tbody id="ver-body"></tbody></table></div>
+  <div class="fle-details" id="fle-meta-cards3"></div>
+</div>
+</div>
+<!-- MCP / RDBMS -->
+<div id="panel-mcp" class="panel">
+<div class="panel-title">MCP Integration + RDBMS Audit Store</div>
+<div class="panel-sub">Model Context Protocol server contracts powering each agent connector. Oracle RDBMS stores the full lineage audit trail.</div>
+<div class="two-col">
+<div class="col-box" style="border-color:rgba(0,212,160,0.2)"><div class="col-head" style="color:var(--teal)">MCP: COBOL Connector</div>
+<div class="cypher-block" style="margin:0"><pre style="font-size:11px;color:var(--teal2)">tool: &quot;cobol_parse_copybook&quot;
+input: { member: &quot;CLMCPY01&quot; }
+output: { fields: 19, pii_fields: 3,
+  nodes_written: 21, edges_written: 19 }
+
+tool: &quot;cobol_parse_program&quot;
+input: { member: &quot;CLMPRC00&quot; }
+output: { copy_stmts: 2, call_stmts: 2,
+  move_stmts: 14, nodes_written: 1 }</pre></div></div>
+<div class="col-box" style="border-color:rgba(240,96,96,0.2)"><div class="col-head" style="color:var(--coral)">MCP: Informatica Connector</div>
+<div class="cypher-block" style="margin:0"><pre style="font-size:11px;color:var(--coral)">tool: &quot;infa_get_mapping&quot;
+input: { folder: &quot;CLAIMS_ETL&quot;,
+  mapping: &quot;m_Policy_Claims&quot; }
+output: { sources: 2, targets: 1,
+  transforms: 4, connectors: 6,
+  nodes_written: 38, edges_written: 44 }</pre></div></div>
+<div class="col-box" style="border-color:rgba(77,166,255,0.2)"><div class="col-head" style="color:var(--blue)">MCP: Python AST Connector</div>
+<div class="cypher-block" style="margin:0"><pre style="font-size:11px;color:var(--blue)">tool: &quot;python_ast_parse&quot;
+input: { path: &quot;python/etl_pipelines/
+  transform_claims.py&quot; }
+output: { functions: 9, pii_functions: 1,
+  nodes_written: 12, edges_written: 9 }</pre></div></div>
+<div class="col-box" style="border-color:rgba(0,212,160,0.2)"><div class="col-head" style="color:var(--teal)">MCP: Neo4j Graph Store</div>
+<div class="cypher-block" style="margin:0"><pre style="font-size:11px;color:var(--teal2)">tool: &quot;neo4j_write_lineage&quot;
+input: { nodes: 123, edges: 131 }
+output: { committed: true,
+  graph_version: &quot;2024-06-12T08:14&quot; }
+
+tool: &quot;neo4j_query&quot;
+input: { cypher: &quot;MATCH path=(n)-[*1..6]-&gt;(d)
+  WHERE n.name=&#x27;CT-CLAIM-AMT&#x27; RETURN d&quot; }
+output: { rows: 18, exec_ms: 42 }</pre></div></div>
+</div>
+<div class="section-label">Oracle RDBMS &#8212; Lineage Audit Store (LINEAGE_DB)</div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+  <div class="metric-card"><div class="metric-label">LINEAGE_NODES</div><div class="metric-val" style="font-size:22px">123</div><div class="metric-sub">rows &#8212; current graph snapshot</div></div>
+  <div class="metric-card"><div class="metric-label">LINEAGE_EDGES</div><div class="metric-val" style="font-size:22px">131</div><div class="metric-sub">rows &#8212; all transformation relationships</div></div>
+  <div class="metric-card"><div class="metric-label">PII_REGISTRY</div><div class="metric-val" style="font-size:22px;color:var(--coral)">13</div><div class="metric-sub">PII fields tracked across all systems</div></div>
+</div>
+<div class="cypher-block" style="margin-top:14px"><div class="cypher-header">LINEAGE_DB &#8212; sample SELECT from LINEAGE_NODES</div><pre style="font-size:11px;color:var(--teal2)">NODE_ID    NAME                               SYSTEM        NODE_TYPE          PII
+&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;
+CF-0007    CT-CLAIM-AMT                       cobol         COBOL_FIELD        N
+CF-0003    CT-POLICY-NO                       cobol         COBOL_FIELD        Y
+IM-0045    m_Policy_Claims                    informatica   INFA_MAPPING       N
+PF-0085    transform_claims.normalize_amount  python        PYTHON_FUNCTION    N
+TC-0106    FCT_CLAIMS.CLAIM_AMT_USD_NORMALIZED snowflake    TABLE_COLUMN       N
+TC-0114    FCT_CLAIMS.CLAIMANT_KEY            snowflake     TABLE_COLUMN       Y
+SP-0122    SP_CLAIMS_SUMMARY                  snowflake     STORED_PROC        N</pre></div>
+</div>
+</main></div>
+<script>
+
+function showPanel(id, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  var p = document.getElementById('panel-' + id);
+  if(p) p.classList.add('active');
+  if(el) el.classList.add('active');
+  if(id === 'sources')      { setTimeout(renderSrcTree, 30); }
+  if(id === 'graph')        { setTimeout(function(){ renderGraph('all'); }, 30); }
+  if(id === 'fieldlineage') { setTimeout(loadFieldLineage, 50); }
+  if(id === 'impact')       { setTimeout(runImpact, 30); }
+}
+
+const SRC_FILES = [{"group": "COBOL / Mainframe", "name": "CLMCPY01.cpy", "type": "COPYBOOK", "badge": "b-src", "nodes": 19, "pii": 3, "content": "*== CLMCPY01 -- Claims Transaction Record Layout (IBM z/OS) ==*\n 01  CLAIMS-TRANSACTION-RECORD.\n     05  CT-CLAIM-NO           PIC X(15).\n     05  CT-POLICY-NO          PIC X(12).          -- PII: quasi-identifier\n     05  CT-CLAIM-TYPE         PIC X(04).\n     05  CT-CLAIMANT-INFO.\n         10  CT-CLAIMANT-NAME  PIC X(40).          -- PII: direct identifier\n         10  CT-CLAIMANT-ID    PIC X(15).          -- PII: direct identifier\n     05  CT-AMOUNTS.\n         10  CT-CLAIM-AMT      PIC 9(09)V99 COMP-3.   *** KEY FIELD ***\n         10  CT-PAID-AMT       PIC 9(09)V99 COMP-3.\n         10  CT-RESERVE-AMT    PIC 9(09)V99 COMP-3.\n         10  CT-SALVAGE-AMT    PIC 9(07)V99 COMP-3.\n         10  CT-CURRENCY-CD    PIC X(03).\n         10  CT-EXCH-RATE      PIC 9(05)V99999 COMP-3.\n     05  CT-DATES.\n         10  CT-LOSS-DT        PIC 9(08).   -- YYYYMMDD\n         10  CT-REPORT-DT      PIC 9(08).\n         10  CT-CLOSE-DT       PIC 9(08).\n     05  CT-STATUS-CD          PIC X(02).\n     05  CT-ADJUSTER-CD        PIC X(06).\n     05  CT-CAUSE-CD           PIC X(04).\n     05  CT-LITIGATION-FLG     PIC X(01)."}, {"group": "COBOL / Mainframe", "name": "POLCPY01.cpy", "type": "COPYBOOK", "badge": "b-src", "nodes": 16, "pii": 4, "content": "*== POLCPY01 -- Policy Master Record Layout (IBM z/OS) ==*\n 01  POLICY-MASTER-RECORD.\n     05  PM-POLICY-NO          PIC X(12).           -- PII: quasi-identifier\n     05  PM-POLICY-TYPE        PIC X(03).\n     05  PM-INSURED-INFO.\n         10  PM-INSURED-NAME   PIC X(40).           -- PII: direct identifier\n         10  PM-INSURED-SSN    PIC X(11).           -- PII: SSN\n         10  PM-INSURED-DOB    PIC 9(08).            -- PII: date of birth\n     05  PM-FINANCIAL-INFO.\n         10  PM-PREMIUM-AMT    PIC 9(09)V99 COMP-3.\n         10  PM-COVERAGE-AMT   PIC 9(11)V99 COMP-3.\n         10  PM-DEDUCTIBLE     PIC 9(07)V99 COMP-3.\n         10  PM-CURRENCY-CD    PIC X(03).\n     05  PM-DATES.\n         10  PM-EFFECTIVE-DT   PIC 9(08).\n         10  PM-EXPIRY-DT      PIC 9(08).\n         10  PM-CANCEL-DT      PIC 9(08).\n     05  PM-STATUS-CD          PIC X(02).\n     05  PM-AGENT-CD           PIC X(06).\n     05  PM-BRANCH-CD          PIC X(04)."}, {"group": "COBOL / Mainframe", "name": "CLMPRC00.cbl", "type": "PROGRAM", "badge": "b-src", "nodes": 1, "pii": 0, "content": "* PROGRAM: CLMPRC00 -- Reads CLMVSAM, converts currency, writes CLMEXTRT\n IDENTIFICATION DIVISION.\n PROGRAM-ID. CLMPRC00.\n\n FILE SECTION.\n FD  CLAIMS-VSAM.\n 01  CLAIMS-VSAM-REC.\n     COPY CLMCPY01.   -- pulls in all 19 copybook fields\n\n PROCEDURE DIVISION.\n 2000-PROCESS.\n     MOVE CT-CLAIM-NO    TO WR-CLAIM-NO\n     MOVE CT-POLICY-NO   TO WR-POLICY-NO\n     MOVE CT-CLAIM-TYPE  TO WR-CLAIM-TYPE\n     MOVE CT-CLAIMANT-ID TO WR-CLAIMANT-ID\n     MOVE CT-LOSS-DT     TO WR-LOSS-DT\n     MOVE CT-STATUS-CD   TO WR-STATUS-CD\n     MOVE CT-CURRENCY-CD TO WR-CURRENCY-ORG\n     CALL &#x27;CURRCNV0&#x27; USING CT-CLAIM-AMT   -- currency conversion\n                          CT-CURRENCY-CD\n                          WS-CLAIM-AMT-USD\n     MOVE WS-CLAIM-AMT-USD TO WR-CLAIM-AMT-USD\n     WRITE CLAIMS-EXTRACT-REC FROM WS-EXTRACT-RECORD."}, {"group": "COBOL / Mainframe", "name": "CLMPRC00.jcl", "type": "JCL", "badge": "b-src", "nodes": 1, "pii": 0, "content": "//CLMPRC00 JOB (ACCT001),&#x27;CLAIMS EXTRACT&#x27;\n//* JOB: CLMPRC00  PURPOSE: Daily claims extract 02:00 EST\n//* DEPENDENCIES: EXCHRATE updated by FXUPD001 prior to run\n//\n//STEP010  EXEC PGM=CLMPRC00,REGION=4M,TIME=30\n//STEPLIB  DD DSN=PROD.LOADLIB,DISP=SHR\n//CLMVSAM  DD DSN=PROD.CLAIMS.MASTER.VSAM,DISP=SHR   -- source\n//EXCHRATE DD DSN=PROD.FX.RATES.DAILY,DISP=SHR\n//CLMEXTRT DD DSN=PROD.CLAIMS.EXTRACT.D&DATE,         -- output to ETL\n//            DISP=(NEW,CATLG,DELETE),\n//            DCB=(RECFM=FB,LRECL=200,BLKSIZE=20000)\n//\n//STEP020  EXEC PGM=POLPRC00,REGION=2M,\n//         COND=(0,NE,STEP010)\n//POLVSAM  DD DSN=PROD.POLICY.MASTER.VSAM,DISP=SHR\n//\n//STEP030  EXEC PGM=IDCAMS\n//*  FTP extract to ETL landing zone /etl/landing/claims/"}, {"group": "Informatica", "name": "m_Policy_Claims.xml", "type": "MAPPING", "badge": "b-etl", "nodes": 38, "pii": 0, "content": "&lt;!-- Informatica PowerCenter | m_Policy_Claims | Folder: CLAIMS_ETL --&gt;\n&lt;MAPPING NAME=&quot;m_Policy_Claims&quot; ISVALID=&quot;YES&quot;&gt;\n\n  &lt;!-- SOURCE: Flat file from mainframe extract --&gt;\n  &lt;SOURCE NAME=&quot;SQ_CLAIMS_EXTRACT&quot; DBTYPE=&quot;FLAT FILE&quot;\n          FILEPATH=&quot;/etl/landing/claims/&quot;&gt;\n    &lt;SOURCEFIELD NAME=&quot;CLAIM_AMT_USD&quot;   DATATYPE=&quot;decimal&quot; PRECISION=&quot;13&quot;/&gt;\n    &lt;SOURCEFIELD NAME=&quot;POLICY_NO&quot;       DATATYPE=&quot;string&quot;  PRECISION=&quot;12&quot;/&gt;\n    &lt;SOURCEFIELD NAME=&quot;LOSS_DT&quot;         DATATYPE=&quot;string&quot;  PRECISION=&quot;8&quot;/&gt;\n    &lt;SOURCEFIELD NAME=&quot;CLAIMANT_ID&quot;     DATATYPE=&quot;string&quot;  PRECISION=&quot;15&quot;/&gt;\n  &lt;/SOURCE&gt;\n\n  &lt;!-- TRANSFORM: Date cleanse + null guard --&gt;\n  &lt;TRANSFORMATION NAME=&quot;EXP_CLEANSE_DATES&quot; TYPE=&quot;Expression&quot;&gt;\n    &lt;TRANSFORMFIELD NAME=&quot;LOSS_DATE&quot;\n      EXPRESSION=&quot;TO_DATE(IN_LOSS_DT,&#x27;YYYYMMDD&#x27;)&quot;/&gt;\n    &lt;TRANSFORMFIELD NAME=&quot;CLAIM_AMT_CLEAN&quot;\n      EXPRESSION=&quot;IIF(ISNULL(IN_CLAIM_AMT) OR IN_CLAIM_AMT &lt; 0, 0, IN_CLAIM_AMT)&quot;/&gt;\n  &lt;/TRANSFORMATION&gt;\n\n  &lt;!-- LOOKUP: Oracle POLICY_MASTER --&gt;\n  &lt;TRANSFORMATION NAME=&quot;LKP_POLICY_MASTER&quot; TYPE=&quot;Lookup&quot;&gt;\n    &lt;!-- Condition: POLICY_NO_IN = POLICY_NO AND EFFECTIVE_DT &lt;= SYSDATE --&gt;\n    &lt;!-- Returns: POLICY_TYPE, AGENT_CD, BRANCH_CD --&gt;\n  &lt;/TRANSFORMATION&gt;\n\n  &lt;!-- TARGET: Snowflake FCT_CLAIMS --&gt;\n  &lt;TARGET NAME=&quot;TGT_FCT_CLAIMS&quot; DBTYPE=&quot;Snowflake&quot;\n          DATABASENAME=&quot;PROD_DW&quot; SCHEMA=&quot;CLAIMS&quot; TABLENAME=&quot;FCT_CLAIMS&quot;&gt;\n    &lt;TARGETFIELD NAME=&quot;CLAIM_AMT_USD&quot;  DATATYPE=&quot;number&quot;/&gt;\n    &lt;TARGETFIELD NAME=&quot;LOSS_DATE&quot;      DATATYPE=&quot;date&quot;/&gt;\n    &lt;TARGETFIELD NAME=&quot;POLICY_TYPE_CD&quot; DATATYPE=&quot;varchar&quot;/&gt;\n  &lt;/TARGET&gt;\n  &lt;CONNECTOR FROMFIELD=&quot;CLAIM_AMT_CLEAN&quot; TOFIELD=&quot;CLAIM_AMT_USD&quot;/&gt;\n&lt;/MAPPING&gt;"}, {"group": "Python", "name": "transform_claims.py", "type": "SCRIPT", "badge": "b-etl", "nodes": 12, "pii": 1, "content": "&quot;&quot;&quot;\nModule: transform_claims.py\nReads Informatica staging, normalizes amounts, writes to Snowflake.\n&quot;&quot;&quot;\nimport pandas as pd\nimport numpy as np\n\ndef normalize_amount(amount, source_currency, fx_rates):\n    &quot;&quot;&quot;Normalize to USD. Lineage: claim_amt_usd -&gt; claim_amt_usd_normalized&quot;&quot;&quot;\n    def convert(row):\n        amt, ccy = row[&#x27;amount&#x27;], row[&#x27;currency&#x27;]\n        if pd.isna(amt) or amt &lt; 0: return 0.0\n        if ccy == &#x27;USD&#x27;: return round(float(amt), 2)\n        rate = fx_rates.get(ccy, 1.0)  # from REF.EXCHANGE_RATES\n        return round(float(amt) * rate, 2)\n    return pd.DataFrame({&#x27;amount&#x27;: amount, &#x27;currency&#x27;: source_currency}).apply(convert, axis=1)\n\ndef standardize_policy_id(policy_id):\n    &quot;&quot;&quot;Standardize to 12-char. Lineage: policy_id -&gt; policy_id_std&quot;&quot;&quot;\n    clean = lambda pid: str(pid).strip().upper().ljust(12)[:12] if pd.notna(pid) else None\n    return policy_id.apply(clean)\n\ndef derive_claim_age_bucket(loss_date):\n    &quot;&quot;&quot;Lineage: loss_date -&gt; claim_age_bucket (5 buckets)&quot;&quot;&quot;\n    today = datetime.today()\n    def bucket(dt):\n        age = (today - pd.to_datetime(dt)).days\n        if age &lt;= 30:  return &#x27;0-30D&#x27;\n        if age &lt;= 90:  return &#x27;31-90D&#x27;\n        if age &lt;= 180: return &#x27;91-180D&#x27;\n        if age &lt;= 365: return &#x27;181-365D&#x27;\n        return &#x27;365D+&#x27;\n    return loss_date.apply(bucket)\n\ndef flag_pii_fields(df):  # PII handler - classified by Discovery Agent\n    &quot;&quot;&quot;Mask claimant_key. Lineage: claimant_key -&gt; claimant_key_masked&quot;&quot;&quot;\n    df[&#x27;claimant_key_masked&#x27;] = df[&#x27;claimant_key&#x27;].apply(\n        lambda x: str(x)[:3]+&#x27;****&#x27;+str(x)[-2:] if pd.notna(x) else &#x27;***&#x27;)\n    return df"}, {"group": "Snowflake", "name": "FCT_CLAIMS.sql", "type": "TABLE DDL", "badge": "b-dw", "nodes": 26, "pii": 2, "content": "-- FCT_CLAIMS -- Core analytics grain, refresh: daily 03:30 EST\n-- Lineage: COBOL CLMCPY01 -&gt; CLMPRC00 -&gt; Informatica -&gt; Python -&gt; this table\nCREATE OR REPLACE TABLE PROD_DW.CLAIMS.FCT_CLAIMS (\n    CLAIM_SK                BIGINT         AUTOINCREMENT PRIMARY KEY,\n    CLAIM_ID                VARCHAR(15)    COMMENT &#x27;Source: COBOL CT-CLAIM-NO via CLMPRC00&#x27;,\n    POLICY_ID               VARCHAR(12)    COMMENT &#x27;Source: COBOL CT-POLICY-NO&#x27;,  -- PII\n    POLICY_ID_STD           VARCHAR(12)    COMMENT &#x27;Standardized by Python standardize_policy_id()&#x27;,\n    CLAIM_TYPE_CD           VARCHAR(4)     COMMENT &#x27;Source: COBOL CT-CLAIM-TYPE&#x27;,\n    STATUS_CD               VARCHAR(2)     COMMENT &#x27;Source: COBOL CT-STATUS-CD&#x27;,\n    POLICY_TYPE_CD          VARCHAR(3)     COMMENT &#x27;Lookup: POLICY_MASTER via Informatica LKP&#x27;,\n    CLAIM_AMT_USD           NUMBER(13,2)   COMMENT &#x27;Source: COBOL CT-CLAIM-AMT via CURRCNV0&#x27;,\n    CLAIM_AMT_USD_NORMALIZED NUMBER(13,2)  COMMENT &#x27;Re-normalized by Python normalize_amount()&#x27;,\n    PAID_AMT_USD_NORMALIZED NUMBER(13,2)   COMMENT &#x27;Re-normalized by Python normalize_amount()&#x27;,\n    RESERVE_AMT_USD         NUMBER(13,2)   COMMENT &#x27;Source: COBOL CT-RESERVE-AMT&#x27;,\n    LOSS_RATIO              NUMBER(7,4)    COMMENT &#x27;Derived: paid_amt / claim_amt by Python&#x27;,\n    SOURCE_CURRENCY         VARCHAR(3)     COMMENT &#x27;Source: COBOL CT-CURRENCY-CD&#x27;,\n    LOSS_DATE               DATE           COMMENT &#x27;Source: CT-LOSS-DT, parsed by Informatica&#x27;,\n    CLAIM_AGE_BUCKET        VARCHAR(10)    COMMENT &#x27;Derived by Python derive_claim_age_bucket()&#x27;,\n    CLAIMANT_KEY            VARCHAR(15)    COMMENT &#x27;PII -- masked in analytics layer&#x27;,  -- PII\n    CLAIMANT_KEY_MASKED     VARCHAR(15)    COMMENT &#x27;PII masked by Python flag_pii_fields()&#x27;,\n    ETL_LOAD_DT             TIMESTAMP_NTZ DEFAULT CURRENT_TIMESTAMP,\n    TRANSFORM_VERSION       VARCHAR(10),\n    SOURCE_SYSTEM           VARCHAR(30)   DEFAULT &#x27;COBOL_MAINFRAME&#x27;\n) CLUSTER BY (LOSS_DATE, CLAIM_TYPE_CD);"}, {"group": "Snowflake", "name": "VW_CLAIMS_DASHBOARD.sql", "type": "VIEW", "badge": "b-dw", "nodes": 1, "pii": 0, "content": "-- VW_CLAIMS_DASHBOARD -- Tableau/Power BI source view\n-- Lineage: FCT_CLAIMS + DIM_POLICY + DIM_BRANCH -&gt; this view -&gt; Tableau\nCREATE OR REPLACE VIEW PROD_DW.CLAIMS.VW_CLAIMS_DASHBOARD AS\nSELECT\n    fc.CLAIM_ID,\n    fc.POLICY_ID_STD              AS POLICY_NUMBER,\n    fc.CLAIM_TYPE_CD,\n    fc.STATUS_CD                  AS CLAIM_STATUS,\n    dp.POLICY_TYPE_DESC,\n    -- Financial KPIs (source: FCT_CLAIMS via COBOL-&gt;Informatica-&gt;Python)\n    fc.CLAIM_AMT_USD_NORMALIZED   AS INCURRED_CLAIM_AMT,\n    fc.PAID_AMT_USD_NORMALIZED    AS PAID_CLAIM_AMT,\n    fc.RESERVE_AMT_USD            AS CASE_RESERVE_AMT,\n    (fc.PAID_AMT_USD_NORMALIZED + fc.RESERVE_AMT_USD) AS TOTAL_INCURRED_AMT,\n    fc.LOSS_RATIO,\n    fc.LOSS_DATE,\n    DATE_TRUNC(&#x27;MONTH&#x27;, fc.LOSS_DATE) AS LOSS_MONTH,\n    fc.CLAIM_AGE_BUCKET,\n    fc.ETL_LOAD_DT\nFROM PROD_DW.CLAIMS.FCT_CLAIMS fc\nLEFT JOIN PROD_DW.DIMS.DIM_POLICY dp ON fc.POLICY_ID_STD = dp.POLICY_ID\nLEFT JOIN PROD_DW.DIMS.DIM_BRANCH br ON fc.BRANCH_CD = br.BRANCH_CD\nWHERE fc.LOSS_DATE &gt;= DATEADD(YEAR, -3, CURRENT_DATE);"}, {"group": "Snowflake", "name": "SP_CLAIMS_SUMMARY.sql", "type": "STORED PROC", "badge": "b-dw", "nodes": 1, "pii": 0, "content": "-- SP_CLAIMS_SUMMARY -- FCT_CLAIMS -&gt; RPT_CLAIMS_SUMMARY (Tableau nightly)\nCREATE OR REPLACE PROCEDURE PROD_DW.CLAIMS.SP_CLAIMS_SUMMARY(\n    P_START_DATE DATE    DEFAULT DATEADD(MONTH, -12, CURRENT_DATE),\n    P_END_DATE   DATE    DEFAULT CURRENT_DATE,\n    P_CLAIM_TYPE VARCHAR DEFAULT &#x27;ALL&#x27;\n) RETURNS VARCHAR LANGUAGE SQL AS $$\nBEGIN\n    DELETE FROM PROD_DW.CLAIMS.RPT_CLAIMS_SUMMARY\n    WHERE SUMMARY_DATE BETWEEN :P_START_DATE AND :P_END_DATE;\n\n    INSERT INTO PROD_DW.CLAIMS.RPT_CLAIMS_SUMMARY (\n        SUMMARY_DATE, CLAIM_TYPE_CD, POLICY_TYPE_CD, BRANCH_CD,\n        CLAIM_COUNT, TOTAL_CLAIM_AMT_USD, TOTAL_PAID_AMT_USD,\n        AVG_LOSS_RATIO, OPEN_CLAIM_COUNT, CLOSED_CLAIM_COUNT\n    )\n    SELECT\n        fc.LOSS_DATE, fc.CLAIM_TYPE_CD, fc.POLICY_TYPE_CD, fc.BRANCH_CD,\n        COUNT(*), SUM(fc.CLAIM_AMT_USD_NORMALIZED),\n        SUM(fc.PAID_AMT_USD_NORMALIZED), AVG(fc.LOSS_RATIO),\n        SUM(CASE WHEN fc.STATUS_CD = &#x27;OP&#x27; THEN 1 ELSE 0 END),\n        SUM(CASE WHEN fc.STATUS_CD = &#x27;CL&#x27; THEN 1 ELSE 0 END)\n    FROM PROD_DW.CLAIMS.FCT_CLAIMS fc\n    WHERE fc.LOSS_DATE BETWEEN :P_START_DATE AND :P_END_DATE\n    GROUP BY fc.LOSS_DATE, fc.CLAIM_TYPE_CD, fc.POLICY_TYPE_CD, fc.BRANCH_CD;\nEND; $$;"}, {"group": "Oracle", "name": "SP_POLICY_EXTRACT.sql", "type": "STORED PROC", "badge": "b-src", "nodes": 1, "pii": 0, "content": "-- Oracle: SP_POLICY_EXTRACT\n-- Extracts POLICY_MASTER -&gt; POLICY_EXTRACT_STAGE for Informatica\nCREATE OR REPLACE PROCEDURE POLICY_OWNER.SP_POLICY_EXTRACT(\n    p_effective_date  IN  DATE     DEFAULT SYSDATE,\n    p_policy_type     IN  VARCHAR2 DEFAULT &#x27;ALL&#x27;,\n    p_rows_extracted  OUT NUMBER,\n    p_status          OUT VARCHAR2\n) AS\nBEGIN\n    DELETE FROM POLICY_OWNER.POLICY_EXTRACT_STAGE\n    WHERE extract_run_dt = TRUNC(SYSDATE);\n\n    INSERT INTO POLICY_OWNER.POLICY_EXTRACT_STAGE (\n        policy_no, policy_type, insured_name,  -- PII: direct identifier\n        premium_amt, coverage_amt, deductible_amt,\n        effective_dt, expiry_dt, status_cd, agent_cd, branch_cd\n    )\n    SELECT\n        pm.policy_no, pm.policy_type,\n        pm.insured_name,       -- PII field\n        pm.premium_amt, pm.coverage_amt, pm.deductible_amt,\n        pm.effective_dt, pm.expiry_dt, pm.status_cd,\n        pm.agent_cd, pm.branch_cd\n    FROM POLICY_OWNER.POLICY_MASTER pm\n    WHERE pm.status_cd IN (&#x27;AC&#x27;, &#x27;PE&#x27;)\n      AND pm.effective_dt &lt;= p_effective_date;\n    p_rows_extracted := SQL%ROWCOUNT;\n    COMMIT;\n    p_status := &#x27;SUCCESS: &#x27; || p_rows_extracted || &#x27; records extracted&#x27;;\nEXCEPTION WHEN OTHERS THEN\n    ROLLBACK;\n    p_status := &#x27;ERROR: &#x27; || SQLERRM;\nEND;"}];
+
+var SRC_ICONS = {
+  'COPYBOOK': '📋', 'PROGRAM': '⚙', 'JCL': '📜',
+  'MAPPING': '🔄', 'SCRIPT': '🐍', 'TABLE DDL': '🗄',
+  'VIEW': '👁', 'STORED PROC': '⚡'
+};
+
+function renderSrcTree() {
+  var tree = document.getElementById('src-tree-el');
+  if (!tree) return;
+  var groups = [];
+  SRC_FILES.forEach(function(f) { if (groups.indexOf(f.group) < 0) groups.push(f.group); });
+  var html = '';
+  groups.forEach(function(g) {
+    html += '<div class="src-group-lbl">' + g + '</div>';
+    SRC_FILES.filter(function(f){ return f.group === g; }).forEach(function(fi, idx) {
+      var piiLabel = fi.pii ? '<span style="color:var(--coral);font-size:10px"> ' + fi.pii + 'PII</span>' : '';
+      html += '<div class="src-file" onclick="showSrcFile(\'' + fi.name + '\',this)">' +
+        '<span style="font-size:13px">' + (SRC_ICONS[fi.type] || '📄') + '</span>' +
+        '<span style="font-family:IBM Plex Mono,monospace;font-size:11px">' + fi.name + '</span>' +
+        '<span style="margin-left:auto;font-size:10px;color:var(--text3)">' + fi.nodes + 'n' + piiLabel + '</span>' +
+        '</div>';
+    });
+  });
+  tree.innerHTML = html;
+}
+
+function showSrcFile(name, el) {
+  var fi = null;
+  for (var i = 0; i < SRC_FILES.length; i++) { if (SRC_FILES[i].name === name) { fi = SRC_FILES[i]; break; } }
+  if (!fi) return;
+  document.querySelectorAll('.src-file').forEach(function(e){ e.classList.remove('active'); });
+  el.classList.add('active');
+  document.getElementById('src-fname').textContent = fi.name;
+  var badge = document.getElementById('src-fbadge');
+  if (badge) badge.innerHTML = '<span class="badge ' + fi.badge + '" style="margin-left:6px">' + fi.type + '</span>';
+  var meta = document.getElementById('src-fmeta');
+  if (meta) meta.textContent = fi.nodes + ' nodes · ' + fi.pii + ' PII parsed';
+  document.getElementById('src-code-body').innerHTML = '<pre>' + fi.content + '</pre>';
+}
+
+const GRAPH_NODES = [{"id": "CB-0001", "x": 10, "y": 28, "label": "CLMCPY01", "sub": "Claims Copybook", "layer": "src"}, {"id": "CB-0020", "x": 10, "y": 82, "label": "POLCPY01", "sub": "Policy Copybook", "layer": "src"}, {"id": "CP-0036", "x": 10, "y": 136, "label": "CLMPRC00.cbl", "sub": "COBOL Program", "layer": "src"}, {"id": "JL-0037", "x": 10, "y": 190, "label": "CLMPRC00.jcl", "sub": "JCL Job", "layer": "src"}, {"id": "IM-0045", "x": 162, "y": 28, "label": "m_Policy_Claims", "sub": "Informatica Mapping", "layer": "etl"}, {"id": "IS-0046", "x": 162, "y": 88, "label": "SQ_CLAIMS_EXTRACT", "sub": "Infa Source", "layer": "etl"}, {"id": "IX-0075", "x": 162, "y": 143, "label": "EXP_CLEANSE_DATES", "sub": "Expression Transform", "layer": "etl"}, {"id": "IX-0076", "x": 162, "y": 197, "label": "LKP_POLICY_MASTER", "sub": "Lookup Transform", "layer": "etl"}, {"id": "IT-0061", "x": 162, "y": 251, "label": "TGT_FCT_CLAIMS", "sub": "Infa Target", "layer": "etl"}, {"id": "PY-0083", "x": 316, "y": 28, "label": "transform_claims", "sub": "Python Script", "layer": "etl"}, {"id": "PF-0085", "x": 316, "y": 88, "label": "normalize_amount()", "sub": "Python Function", "layer": "etl"}, {"id": "PF-0086", "x": 316, "y": 143, "label": "standardize_id()", "sub": "Python Function", "layer": "etl"}, {"id": "PF-0087", "x": 316, "y": 197, "label": "derive_age_bucket()", "sub": "Python Function", "layer": "etl"}, {"id": "PF-0088", "x": 316, "y": 251, "label": "flag_pii_fields()", "sub": "Python (PII handler)", "layer": "etl", "pii": true}, {"id": "TB-0095", "x": 470, "y": 28, "label": "FCT_CLAIMS", "sub": "Snowflake Fact Table", "layer": "dw"}, {"id": "TC-0105", "x": 470, "y": 88, "label": "CLAIM_AMT_USD", "sub": "FCT_CLAIMS column", "layer": "dw"}, {"id": "TC-0106", "x": 470, "y": 143, "label": "CLAIM_AMT_USD_NORM", "sub": "Normalized column", "layer": "dw"}, {"id": "TC-0098", "x": 470, "y": 197, "label": "POLICY_ID (PII)", "sub": "FCT_CLAIMS column", "layer": "dw", "pii": true}, {"id": "TC-0110", "x": 470, "y": 251, "label": "LOSS_RATIO", "sub": "Derived column", "layer": "dw"}, {"id": "VW-0121", "x": 626, "y": 58, "label": "VW_CLAIMS_DASHBOARD", "sub": "Snowflake View", "layer": "dw"}, {"id": "SP-0122", "x": 626, "y": 128, "label": "SP_CLAIMS_SUMMARY", "sub": "Snowflake Proc", "layer": "dw"}, {"id": "SP-0123", "x": 626, "y": 188, "label": "SP_POLICY_EXTRACT", "sub": "Oracle Proc", "layer": "src"}];
+const GRAPH_EDGES = [["CB-0001", "CP-0036"], ["CB-0020", "CP-0036"], ["CP-0036", "JL-0037"], ["JL-0037", "IS-0046"], ["IS-0046", "IM-0045"], ["IM-0045", "IX-0075"], ["IM-0045", "IX-0076"], ["IM-0045", "IT-0061"], ["IT-0061", "TB-0095"], ["TB-0095", "TC-0105"], ["TB-0095", "TC-0106"], ["TB-0095", "TC-0098"], ["TB-0095", "TC-0110"], ["PY-0083", "PF-0085"], ["PY-0083", "PF-0086"], ["PY-0083", "PF-0087"], ["PY-0083", "PF-0088"], ["PF-0085", "TC-0106"], ["PF-0086", "TC-0098"], ["PF-0087", "TB-0095"], ["PF-0088", "TC-0098"], ["TB-0095", "VW-0121"], ["TB-0095", "SP-0122"], ["SP-0123", "IM-0045"]];
+const SYS_FILTER = {"cobol": ["CB-0001", "CB-0020", "CP-0036", "JL-0037"], "informatica": ["IM-0045", "IS-0046", "IX-0075", "IX-0076", "IT-0061"], "python": ["PY-0083", "PF-0085", "PF-0086", "PF-0087", "PF-0088"], "snowflake": ["TB-0095", "TC-0105", "TC-0106", "TC-0098", "TC-0110", "VW-0121", "SP-0122"], "oracle": ["SP-0123"]};
+const NODE_META  = {"CB-0001": {"badge": "b-src", "layer": "COBOL Copybook", "fields": {"File": "CLMCPY01.cpy", "Type": "COPYBOOK", "Fields": "19", "PII fields": "3 (CT-POLICY-NO, CT-CLAIMANT-NAME, CT-CLAIMANT-ID)", "System": "IBM z/OS Mainframe", "Location": "sample_sources/cobol/copybooks/"}}, "CB-0020": {"badge": "b-src", "layer": "COBOL Copybook", "fields": {"File": "POLCPY01.cpy", "Type": "COPYBOOK", "Fields": "16", "PII fields": "4 (PM-POLICY-NO, PM-INSURED-NAME, PM-INSURED-SSN, PM-INSURED-DOB)", "System": "IBM z/OS Mainframe"}}, "CP-0036": {"badge": "b-src", "layer": "COBOL Program", "fields": {"Program": "CLMPRC00", "COPY statements": "CLMCPY01, POLCPY01", "CALL statements": "CURRCNV0 (currency conversion)", "Output": "PROD.CLAIMS.EXTRACT.D[DATE]", "Schedule": "Daily 02:00 EST"}}, "JL-0037": {"badge": "b-src", "layer": "JCL Job", "fields": {"Job": "CLMPRC00.jcl", "Step 1": "CLMPRC00 PGM (REGION=4M)", "Step 2": "POLPRC00 PGM (policy extract)", "Step 3": "IDCAMS (FTP to ETL landing)", "Output DSN": "PROD.CLAIMS.EXTRACT.D[DATE]"}}, "IM-0045": {"badge": "b-etl", "layer": "Informatica Mapping", "fields": {"Mapping": "m_Policy_Claims", "Folder": "CLAIMS_ETL", "Sources": "2 (flat file + Oracle)", "Transforms": "4 (SQ, EXP, LKP, FIL)", "Target": "FCT_CLAIMS (Snowflake PROD_DW)"}}, "IS-0046": {"badge": "b-etl", "layer": "Informatica Source", "fields": {"Name": "SQ_CLAIMS_EXTRACT", "Type": "FLAT FILE", "Path": "/etl/landing/claims/", "Fields": "10 source fields", "Filter": "STATUS_CD IN (OP,PE,CL)"}}, "IX-0075": {"badge": "b-etl", "layer": "Expression Transform", "fields": {"Name": "EXP_CLEANSE_DATES", "Expr 1": "LOSS_DATE = TO_DATE(IN_LOSS_DT,\"YYYYMMDD\")", "Expr 2": "CLAIM_AMT_CLEAN = IIF(ISNULL OR <0, 0, amt)", "Expr 3": "POLICY_NO_TRIM = LTRIM(RTRIM(IN_POLICY_NO))"}}, "IX-0076": {"badge": "b-etl", "layer": "Lookup Transform", "fields": {"Name": "LKP_POLICY_MASTER", "Source": "Oracle POLICY_MASTER", "Join key": "POLICY_NO = POLICY_NO_IN AND EFFECTIVE_DT <= SYSDATE", "Returns": "POLICY_TYPE, AGENT_CD, BRANCH_CD"}}, "IT-0061": {"badge": "b-etl", "layer": "Informatica Target", "fields": {"Name": "TGT_FCT_CLAIMS", "DB": "PROD_DW", "Schema": "CLAIMS", "Table": "FCT_CLAIMS", "Load mode": "Insert/Upsert by CLAIM_ID"}}, "PY-0083": {"badge": "b-etl", "layer": "Python Script", "fields": {"Script": "transform_claims.py", "Functions": "9 total, 1 PII handler", "Entry point": "run_pipeline()", "Input": "STG_FCT_CLAIMS (Snowflake staging)", "Output": "FCT_CLAIMS_NORMALIZED"}}, "PF-0085": {"badge": "b-etl", "layer": "Python Function", "fields": {"Function": "normalize_amount()", "Line": "52", "Arguments": "amount, source_currency, fx_rates", "Output": "claim_amt_usd_normalized", "Logic": "FX rate from REF.EXCHANGE_RATES, round to 2dp"}}, "PF-0086": {"badge": "b-etl", "layer": "Python Function", "fields": {"Function": "standardize_policy_id()", "Line": "66", "Arguments": "policy_id", "Output": "policy_id_std", "Logic": "LTRIM/UPPER/strip special chars/pad to 12 chars"}}, "PF-0087": {"badge": "b-etl", "layer": "Python Function", "fields": {"Function": "derive_claim_age_bucket()", "Line": "81", "Arguments": "loss_date", "Output": "claim_age_bucket", "Buckets": "0-30D, 31-90D, 91-180D, 181-365D, 365D+"}}, "PF-0088": {"badge": "b-etl", "layer": "Python Function (PII)", "fields": {"Function": "flag_pii_fields()", "Line": "92", "PII handler": "YES - flagged by Discovery Agent", "Input": "claimant_key", "Output": "claimant_key_masked (partial: CLM****45)"}}, "TB-0095": {"badge": "b-dw", "layer": "Snowflake Fact Table", "fields": {"Table": "FCT_CLAIMS", "Schema": "PROD_DW.CLAIMS", "Columns": "25 total, 2 PII", "Cluster key": "LOSS_DATE, CLAIM_TYPE_CD", "Refresh": "Daily incremental 03:30 EST"}}, "TC-0105": {"badge": "b-dw", "layer": "Table Column", "fields": {"Column": "CLAIM_AMT_USD", "Type": "NUMBER(13,2)", "Source": "COBOL CT-CLAIM-AMT converted by CURRCNV0", "PII": "No"}}, "TC-0106": {"badge": "b-dw", "layer": "Table Column", "fields": {"Column": "CLAIM_AMT_USD_NORMALIZED", "Type": "NUMBER(13,2)", "Source": "Re-normalized by Python normalize_amount()", "PII": "No"}}, "TC-0098": {"badge": "b-dw", "layer": "Table Column (PII)", "fields": {"Column": "POLICY_ID", "Type": "VARCHAR(12)", "Source": "COBOL CT-POLICY-NO, standardized by Python", "PII": "YES - quasi-identifier (links to insured person)"}}, "TC-0110": {"badge": "b-dw", "layer": "Derived Column", "fields": {"Column": "LOSS_RATIO", "Type": "NUMBER(7,4)", "Formula": "np.where(claim_amt>0, paid_amt/claim_amt, NaN)", "Source": "Derived by Python from PAID_AMT + CLAIM_AMT", "PII": "No"}}, "VW-0121": {"badge": "b-dw", "layer": "Snowflake View", "fields": {"View": "VW_CLAIMS_DASHBOARD", "Joins": "FCT_CLAIMS + DIM_POLICY + DIM_BRANCH", "Consumers": "Tableau Claims Dashboard, Power BI", "Key alias": "INCURRED_CLAIM_AMT = CLAIM_AMT_USD_NORMALIZED"}}, "SP-0122": {"badge": "b-dw", "layer": "Snowflake Stored Proc", "fields": {"Proc": "SP_CLAIMS_SUMMARY", "Reads": "FCT_CLAIMS (6 columns)", "Writes": "RPT_CLAIMS_SUMMARY", "Schedule": "Nightly 04:00 EST (Tableau refresh)", "Params": "P_START_DATE, P_END_DATE, P_CLAIM_TYPE"}}, "SP-0123": {"badge": "b-src", "layer": "Oracle Stored Proc", "fields": {"Proc": "SP_POLICY_EXTRACT", "Schema": "POLICY_OWNER", "Reads": "POLICY_MASTER WHERE status IN (AC,PE)", "Writes": "POLICY_EXTRACT_STAGE", "PII": "insured_name extracted - must be masked downstream"}}};
+
+var LC = {
+  src: {fill:'#1e1a38', stroke:'#7c6cf0', tc:'#9d8ff8'},
+  etl: {fill:'#2d1a1a', stroke:'#f06060', tc:'#f08080'},
+  dw:  {fill:'#0d1e38', stroke:'#4da6ff', tc:'#6db8ff'}
+};
+
+function filterGraph(filter, btn) {
+  document.querySelectorAll('.gtab').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+  renderGraph(filter);
+}
+
+function renderGraph(filter) {
+  var svg = document.getElementById('lineage-svg');
+  if (!svg) return;
+  var vis = {};
+  if (filter === 'all') {
+    GRAPH_NODES.forEach(function(n){ vis[n.id] = true; });
+  } else {
+    var ids = SYS_FILTER[filter] || [];
+    ids.forEach(function(id){ vis[id] = true; });
+  }
+  var bands = [
+    {label:'SOURCES',x:0,w:150,col:'rgba(124,108,240,0.04)',bc:'rgba(124,108,240,0.2)'},
+    {label:'ETL / ELT',x:152,w:312,col:'rgba(240,96,96,0.04)',bc:'rgba(240,96,96,0.15)'},
+    {label:'WAREHOUSE',x:466,w:222,col:'rgba(77,166,255,0.04)',bc:'rgba(77,166,255,0.15)'},
+    {label:'BI / REPORTS',x:690,w:160,col:'rgba(64,192,128,0.04)',bc:'rgba(64,192,128,0.15)'}
+  ];
+  var s = '<defs><marker id="ga" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#3a4a6a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>';
+  bands.forEach(function(b){
+    s += '<rect x="'+b.x+'" y="0" width="'+b.w+'" height="310" fill="'+b.col+'" stroke="'+b.bc+'" stroke-width="0.5"/>';
+    s += '<text x="'+(b.x+b.w/2)+'" y="14" fill="'+b.bc+'" font-size="9" text-anchor="middle" font-weight="700" letter-spacing="0.07em">'+b.label+'</text>';
+  });
+  // Edges
+  GRAPH_EDGES.forEach(function(e){
+    if (!vis[e[0]] || !vis[e[1]]) return;
+    var na = null, nb = null;
+    GRAPH_NODES.forEach(function(n){ if(n.id===e[0]) na=n; if(n.id===e[1]) nb=n; });
+    if (!na || !nb) return;
+    s += '<line x1="'+(na.x+148)+'" y1="'+(na.y+21)+'" x2="'+nb.x+'" y2="'+(nb.y+21)+'" stroke="#2a3a5a" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#ga)" opacity="0.7"/>';
+  });
+  // Nodes
+  GRAPH_NODES.forEach(function(n){
+    if (!vis[n.id]) return;
+    var pii = n.pii || false;
+    var c = pii ? {fill:'#2d1018', stroke:'#f06060', tc:'#ff9090'} : (LC[n.layer] || LC.src);
+    var lbl = n.label.length > 18 ? n.label.slice(0,17) + '…' : n.label;
+    var sub = n.sub.length > 22 ? n.sub.slice(0,21) + '…' : n.sub;
+    s += '<g class="gnode" data-nid="' + n.id + '" onclick="selectGNode(this.dataset.nid)">';
+    s += '<rect x="'+n.x+'" y="'+n.y+'" width="150" height="42" rx="5" fill="'+c.fill+'" stroke="'+c.stroke+'" stroke-width="1"/>';
+    s += '<rect x="'+n.x+'" y="'+n.y+'" width="150" height="4" rx="2" fill="'+c.stroke+'" opacity="0.6"/>';
+    if(pii) s += '<text x="'+(n.x+140)+'" y="'+(n.y+13)+'" fill="#ff6060" font-size="9" text-anchor="end">PII</text>';
+    s += '<text x="'+(n.x+75)+'" y="'+(n.y+21)+'" fill="'+c.tc+'" font-size="10.5" text-anchor="middle" font-weight="600">'+lbl+'</text>';
+    s += '<text x="'+(n.x+75)+'" y="'+(n.y+35)+'" fill="'+c.tc+'" font-size="9" text-anchor="middle" opacity="0.7">'+sub+'</text>';
+    s += '</g>';
+  });
+  svg.innerHTML = s;
+}
+
+function selectGNode(id) {
+  var meta = NODE_META[id];
+  var node = null;
+  GRAPH_NODES.forEach(function(n){ if(n.id===id) node=n; });
+  if (!meta || !node) return;
+  var box = document.getElementById('node-detail');
+  var titleEl = document.getElementById('nd-title');
+  var gridEl = document.getElementById('nd-grid');
+  var piiTag = (node.pii) ? '<span class="badge b-pii" style="margin-left:6px">PII</span>' : '';
+  titleEl.innerHTML = '<span class="badge '+meta.badge+'">'+meta.layer+'</span> '+node.label+piiTag;
+  gridEl.innerHTML = Object.entries(meta.fields).map(function(e){
+    return '<div class="nd-row"><div class="nd-key">'+e[0]+'</div><div class="nd-val">'+e[1]+'</div></div>';
+  }).join('');
+  box.classList.add('show');
+  document.getElementById('graph-sel-info').textContent = node.label + ' selected';
+}
+
+
+// ═══ NL QUERY ═══
+var chatHistory = [];
+var typingTimer = null;
+
+var NL_SYSTEM = "You are the Lineage Query Agent for the Adaptive Intelligence Data Lineage Platform. You have expert knowledge of the following real parsed lineage graph (123 nodes, 131 edges) extracted from actual enterprise source files:\n\nSOURCE SYSTEMS (COBOL/Mainframe):\n- CLMCPY01.cpy: 19 fields. Key: CT-CLAIM-AMT (PIC 9(09)V99 COMP-3), CT-POLICY-NO (PIC X(12) PII), CT-CLAIMANT-ID/NAME (PII), CT-PAID-AMT, CT-RESERVE-AMT, CT-LOSS-DT (PIC 9(08) YYYYMMDD), CT-CURRENCY-CD\n- POLCPY01.cpy: 16 fields. PII: PM-POLICY-NO, PM-INSURED-NAME, PM-INSURED-SSN, PM-INSURED-DOB\n- CLMPRC00.cbl: COPY CLMCPY01, CALL CURRCNV0 (currency conversion), MOVEs CT-CLAIM-AMT to WR-CLAIM-AMT-USD, writes CLMEXTRT flat file\n- CLMPRC00.jcl: 3 steps - STEP010(CLMPRC00), STEP020(POLPRC00), STEP030(FTP to /etl/landing/)\n\nINFORMATICA (m_Policy_Claims, folder CLAIMS_ETL):\n- Source: SQ_CLAIMS_EXTRACT (flat file /etl/landing/claims/)\n- EXP_CLEANSE_DATES: TO_DATE(IN_LOSS_DT,'YYYYMMDD'), IIF(ISNULL OR <0, 0, amt) null guard\n- LKP_POLICY_MASTER: Oracle lookup returns policy_type, agent_cd, branch_cd\n- FIL_VALID_CLAIMS: NOT ISNULL(POLICY_TYPE) AND CLAIM_AMT_CLEAN > 0\n- Target: TGT_FCT_CLAIMS -> Snowflake FCT_CLAIMS\n\nPYTHON (transform_claims.py):\n- normalize_amount(): FX rate from REF.EXCHANGE_RATES -> claim_amt_usd_normalized, paid_amt_usd_normalized (line 52)\n- standardize_policy_id(): LTRIM/UPPER/pad 12 -> policy_id_std (line 66)\n- derive_claim_age_bucket(): (today-loss_date).days -> 0-30D/31-90D/91-180D/181-365D/365D+ (line 81)\n- flag_pii_fields(): claimant_key -> claimant_key_masked str[:3]+'****'+str[-2:] (line 92)\n- LOSS_RATIO = np.where(claim_amt>0, paid_amt/claim_amt, NaN)\n\nSNOWFLAKE:\n- FCT_CLAIMS: 25 cols, CLUSTER BY (LOSS_DATE, CLAIM_TYPE_CD). Lineage comments in DDL.\n- VW_CLAIMS_DASHBOARD: FCT_CLAIMS + DIM_POLICY + DIM_BRANCH -> Tableau/Power BI source\n- SP_CLAIMS_SUMMARY: FCT_CLAIMS -> RPT_CLAIMS_SUMMARY (nightly Tableau refresh)\n\nORACLE: SP_POLICY_EXTRACT -> POLICY_EXTRACT_STAGE -> Informatica m_Premium_Load\nPII (13 fields): CT-POLICY-NO, CT-CLAIMANT-NAME, CT-CLAIMANT-ID, PM-POLICY-NO, PM-INSURED-NAME, PM-INSURED-SSN, PM-INSURED-DOB, FCT_CLAIMS.POLICY_ID, FCT_CLAIMS.CLAIMANT_KEY (masked as CLAIMANT_KEY_MASKED)\n\nKEY PATH: CT-CLAIM-AMT -> CLMPRC00(CURRCNV0) -> m_Policy_Claims(EXP_CLEANSE_DATES) -> normalize_amount() -> FCT_CLAIMS.CLAIM_AMT_USD_NORMALIZED -> VW_CLAIMS_DASHBOARD.INCURRED_CLAIM_AMT -> Tableau\n\nAnswer lineage, impact, PII, governance questions precisely using -> for paths. Mention HIGH/MEDIUM/LOW impacts. Reference specific file names, function names, line numbers.";
+
+function setQ(q) {
+  document.getElementById('nl-input').value = q;
+}
+
+async function runNL() {
+  var input = document.getElementById('nl-input');
+  var q = input.value.trim();
+  if (!q) return;
+  var resp = document.getElementById('nl-response');
+  var btn  = document.getElementById('nl-btn');
+  var pathDiv  = document.getElementById('nl-path');
+  var cyphDiv  = document.getElementById('nl-cypher');
+  resp.textContent = '';
+  resp.classList.remove('loaded');
+  if (pathDiv) pathDiv.style.display = 'none';
+  if (cyphDiv) cyphDiv.style.display = 'none';
+  btn.disabled = true;
+  btn.textContent = '...';
+  var cursor = document.createElement('span');
+  cursor.className = 'cursor';
+  resp.appendChild(cursor);
+  chatHistory.push({role:'user', content:q});
+  try {
+    var r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: NL_SYSTEM,
+        messages: chatHistory
+      })
+    });
+    var data = await r.json();
+    var text = (data.content && data.content[0] && data.content[0].text) ? data.content[0].text : 'API error — check console.';
+    chatHistory.push({role:'assistant', content:text});
+    if (typingTimer) clearInterval(typingTimer);
+    var i = 0;
+    typingTimer = setInterval(function(){
+      if (i >= text.length) {
+        clearInterval(typingTimer);
+        resp.textContent = text;
+        resp.classList.add('loaded');
+        return;
+      }
+      cursor.before(document.createTextNode(text[i]));
+      i += 5;
+    }, 16);
+  } catch(e) {
+    resp.textContent = 'Could not reach the Anthropic API.\n\nSimulated answer:\nCT-CLAIM-AMT is defined in CLMCPY01.cpy as PIC 9(09)V99 COMP-3 (binary packed decimal, 11 digits, 2 decimal places).\n\nCLMPRC00.cbl reads it via COPY CLMCPY01, calls CURRCNV0 for currency conversion to USD, then writes to the CLMEXTRT flat file. The Informatica mapping m_Policy_Claims picks up this file, EXP_CLEANSE_DATES applies a null guard (IIF(ISNULL OR <0, 0, amt)), then loads to FCT_CLAIMS.CLAIM_AMT_USD.\n\nPython transform_claims.py then calls normalize_amount() (line 52) which applies an FX rate from REF.EXCHANGE_RATES, producing FCT_CLAIMS.CLAIM_AMT_USD_NORMALIZED.\n\nFull path: CT-CLAIM-AMT -> CLMPRC00 -> m_Policy_Claims -> EXP_CLEANSE_DATES -> FCT_CLAIMS.CLAIM_AMT_USD -> normalize_amount() -> FCT_CLAIMS.CLAIM_AMT_USD_NORMALIZED -> VW_CLAIMS_DASHBOARD.INCURRED_CLAIM_AMT -> Tableau\n\n4 systems crossed, 5 hops, 3 transformations.';
+    resp.classList.add('loaded');
+    chatHistory.pop();
+  }
+  btn.disabled = false;
+  btn.textContent = 'Ask \u2192';
+  input.value = '';
+}
+
+var IMPACT_DB = {"clam": {"sum": "Renaming or removing CT-CLAIM-AMT from CLMCPY01.cpy affects <strong>9 downstream assets across 4 systems</strong>. 5 rated HIGH including the Informatica mapping, Python normalize_amount(), FCT_CLAIMS column, and derived LOSS_RATIO. This is the primary financial measure &mdash; all claims analytics depend on it.", "rows": [["CLMPRC00.cbl", "COBOL", "COBOL Program", "high", "Claims ETL", "Recompile required &mdash; MOVE CT-CLAIM-AMT breaks"], ["m_Policy_Claims", "Informatica", "ETL Mapping", "high", "ETL Team", "Mapping abort &mdash; CLAIM_AMT_USD source field missing from flat file"], ["EXP_CLEANSE_DATES", "Informatica", "Expression Transform", "high", "ETL Team", "Input port IN_CLAIM_AMT must be updated"], ["normalize_amount()", "Python", "Python Function", "high", "Data Eng", "Column reference in run_pipeline() breaks &mdash; KeyError at line 118"], ["FCT_CLAIMS.CLAIM_AMT_USD", "Snowflake", "Table Column", "high", "DW Team", "NULL data on next load cycle"], ["FCT_CLAIMS.CLAIM_AMT_USD_NORMALIZED", "Snowflake", "Derived Column", "high", "DW Team", "Cascade failure from above"], ["FCT_CLAIMS.LOSS_RATIO", "Snowflake", "Derived Column", "high", "DW Team", "Division by NULL &mdash; ratio undefined"], ["SP_CLAIMS_SUMMARY", "Snowflake", "Stored Proc", "med", "DW Team", "SUM returns NULL &mdash; summary KPIs wrong"], ["VW_CLAIMS_DASHBOARD", "Snowflake", "View", "med", "Analytics", "INCURRED_CLAIM_AMT blank &mdash; Tableau shows 0"]], "rem": ["Update COBOL copybook CLMCPY01.cpy &mdash; submit change management SCM commit", "Recompile CLMPRC00.cbl &mdash; validate MOVE statement and CALL CURRCNV0 arguments", "Update Informatica m_Policy_Claims: source field reference in SQ_CLAIMS_EXTRACT", "Update EXP_CLEANSE_DATES expression: IN_CLAIM_AMT reference", "Update Python transform_claims.py column reference in normalize_amount() call (line 118)", "Execute Snowflake DDL: <code>ALTER TABLE FCT_CLAIMS RENAME COLUMN claim_amt_usd</code>", "Rebuild VW_CLAIMS_DASHBOARD &mdash; validate Tableau INCURRED_CLAIM_AMT measure", "Re-run SP_CLAIMS_SUMMARY for 12 months &mdash; validate row counts and totals", "<strong>SOX:</strong> Compliance sign-off required before production deploy &mdash; financial reporting field"]}, "polno": {"sum": "Renaming CT-POLICY-NO (PII field) in CLMCPY01.cpy affects <strong>8 downstream assets</strong>. <strong>Privacy Officer must co-sign.</strong> 5 HIGH impacts including Oracle join key, Informatica lookup condition, and Snowflake DIM_POLICY foreign key.", "rows": [["CT-POLICY-NO (PII)", "COBOL", "PII Field", "high", "Privacy Officer", "PII rename &mdash; DPO sign-off mandatory before any change proceeds"], ["CLMPRC00.cbl", "COBOL", "COBOL Program", "high", "Mainframe Team", "MOVE CT-POLICY-NO TO WR-POLICY-NO statement breaks"], ["m_Policy_Claims POLICY_NO input", "Informatica", "Source Field", "high", "ETL Team", "Flat file column reference breaks at load time"], ["LKP_POLICY_MASTER join key", "Informatica", "Lookup Transform", "high", "ETL Team", "Join key POLICY_NO_IN must match source name"], ["standardize_policy_id()", "Python", "Python Function", "med", "Data Eng", "Column name reference &mdash; KeyError in run_pipeline()"], ["FCT_CLAIMS.POLICY_ID_STD", "Snowflake", "Table Column", "med", "DW Team", "Downstream of Python function &mdash; NULL if function fails"], ["VW_CLAIMS_DASHBOARD", "Snowflake", "View", "med", "Analytics", "POLICY_NUMBER column goes NULL &mdash; report joins break"], ["Oracle POLICY_MASTER.POLICY_NO", "Oracle", "RDBMS Column", "high", "Oracle DBA", "Lookup source &mdash; must rename in sync with COBOL"]], "rem": ["<strong>STOP: Obtain Privacy Officer (DPO) sign-off</strong> &mdash; CT-POLICY-NO is PII quasi-identifier", "Coordinate COBOL and Oracle rename in single deployment window &mdash; both must align", "Update CLMPRC00.cbl MOVE CT-POLICY-NO TO WR-POLICY-NO statement", "Update Informatica m_Policy_Claims: SQ source field and LKP_POLICY_MASTER join key", "Update Python standardize_policy_id() column reference at line 66", "Execute Snowflake RENAME COLUMN for policy_id &mdash; also update VW_CLAIMS_DASHBOARD", "Validate VW_CLAIMS_DASHBOARD POLICY_NUMBER column in UAT environment", "Document PII field rename in GDPR Article 30 register"]}, "infa": {"sum": "Changes to m_Policy_Claims affect <strong>6 downstream assets</strong>. Any mapping failure causes a full data gap in FCT_CLAIMS and all dependent reports. The mapping is the bridge between mainframe flat files and Snowflake.", "rows": [["FCT_CLAIMS load", "Snowflake", "Fact Table Load", "high", "DW Team", "No data loaded &mdash; gap in FCT_CLAIMS for run date"], ["FCT_CLAIMS.CLAIM_AMT_USD", "Snowflake", "Column", "high", "DW Team", "Column NULL on next load cycle"], ["EXP_CLEANSE_DATES", "Informatica", "Expression", "med", "ETL Team", "Validate expression ports still connected"], ["LKP_POLICY_MASTER", "Informatica", "Lookup", "med", "ETL Team", "Lookup cache and condition must be re-tested"], ["FIL_VALID_CLAIMS", "Informatica", "Filter", "med", "ETL Team", "Filter condition must be validated after upstream changes"], ["VW_CLAIMS_DASHBOARD", "Snowflake", "View", "med", "Analytics", "Stale data if FCT_CLAIMS load missed &mdash; Tableau shows prior day"]], "rem": ["Clone mapping to DEV environment &mdash; never modify PROD mapping directly", "Test in DEV: validate all source-to-target field connections using Mapping Debugger", "Row count comparison: new mapping output vs previous run (&plusmn;1% tolerance)", "Dual-run: old and new mappings in parallel for 3 days before cutover", "Validate null rates on all columns &mdash; especially CLAIM_AMT_USD, LOSS_DATE", "Promote to PROD with change management sign-off &mdash; ETL Team Lead + DW Team Lead"]}, "pyfn": {"sum": "Modifying normalize_amount() directly changes <strong>FCT_CLAIMS.CLAIM_AMT_USD_NORMALIZED and PAID_AMT_USD_NORMALIZED</strong>, feeding LOSS_RATIO, Tableau, and SP_CLAIMS_SUMMARY. If FX logic changes, <strong>historical values must be recalculated</strong>.", "rows": [["FCT_CLAIMS.CLAIM_AMT_USD_NORMALIZED", "Snowflake", "Column", "high", "DW Team", "All historic values change if FX formula changes &mdash; recalc required"], ["FCT_CLAIMS.PAID_AMT_USD_NORMALIZED", "Snowflake", "Column", "high", "DW Team", "Both amounts must use same FX logic &mdash; ratio integrity at risk"], ["FCT_CLAIMS.LOSS_RATIO", "Snowflake", "Derived Column", "high", "DW Team", "Ratio changes if either normalized amount changes"], ["SP_CLAIMS_SUMMARY", "Snowflake", "Stored Proc", "med", "DW Team", "AVG(LOSS_RATIO) in summary changes &mdash; re-run for 12 months"], ["VW_CLAIMS_DASHBOARD.INCURRED_CLAIM_AMT", "Snowflake", "View Column", "med", "Analytics", "Tableau KPI shifts &mdash; notify Analytics team before deploy"]], "rem": ["Capture current TRANSFORM_VERSION = \"2.4.1\" before making any changes", "Unit test normalize_amount() with edge cases: 0, negative, NULL, non-USD currencies", "Backfill: re-run transform_claims.py for last 12 months with new FX logic", "Compare: record-level diff old vs new CLAIM_AMT_USD_NORMALIZED (expect &lt;0.1% variance for FX fix)", "Update SP_CLAIMS_SUMMARY &mdash; re-run to refresh for all affected periods", "Notify Analytics: Tableau KPIs will shift &mdash; document expected delta in change note"]}, "fct": {"sum": "FCT_CLAIMS is the central fact table &mdash; <strong>every BI report and ML model sources from it</strong>. Schema changes require DW Team Lead approval and full downstream regression testing.", "rows": [["VW_CLAIMS_DASHBOARD", "Snowflake", "View", "high", "Analytics", "View must be rebuilt if column renamed or dropped"], ["SP_CLAIMS_SUMMARY", "Snowflake", "Stored Proc", "high", "DW Team", "Proc references 6 FCT_CLAIMS columns &mdash; validate all"], ["Tableau Claims Dashboard", "External BI", "Dashboard", "high", "Analytics", "All charts source from VW_CLAIMS_DASHBOARD &mdash; full UAT required"], ["Power BI Executive Report", "External BI", "Report", "med", "Analytics", "Indirect via VW_CLAIMS_DASHBOARD"], ["ML Training Pipeline", "External ML", "Feature Pipeline", "high", "Data Science", "FCT_CLAIMS is training data source &mdash; DS team sign-off needed"]], "rem": ["Obtain DW Team Lead sign-off before any DDL change to FCT_CLAIMS", "Create PROD snapshot: <code>CREATE TABLE FCT_CLAIMS_BKP AS SELECT * FROM FCT_CLAIMS</code>", "Test DDL change in DEV schema &mdash; run full Informatica + Python pipeline end-to-end", "Rebuild VW_CLAIMS_DASHBOARD and validate column list in UAT", "Run Tableau extract refresh in UAT &mdash; compare KPI values against prior extract", "Notify Data Science team &mdash; retrain if feature schema changes", "Execute in maintenance window &mdash; Informatica and Tableau jobs must be paused"]}, "sp": {"sum": "SP_CLAIMS_SUMMARY writes to RPT_CLAIMS_SUMMARY which feeds Tableau nightly. Changes affect the summary table only &mdash; FCT_CLAIMS is not modified. Risk is medium &mdash; incorrect aggregation silently corrupts summary KPIs.", "rows": [["RPT_CLAIMS_SUMMARY", "Snowflake", "Summary Table", "high", "DW Team", "Wrong aggregation silently corrupts KPIs"], ["Tableau Claims Dashboard", "External BI", "Dashboard", "med", "Analytics", "Nightly refresh reads RPT_CLAIMS_SUMMARY &mdash; stale if proc fails"], ["Power BI Executive Report", "External BI", "Report", "med", "Analytics", "Same dependency via summary table"]], "rem": ["Run proc in DEV against last 3 months &mdash; compare COUNT/SUM with FCT_CLAIMS direct query", "Validate PROC_RUN_ID traceability &mdash; UUID already in proc, ensure logged to audit table", "Test P_CLAIM_TYPE filter logic &mdash; ensure ALL vs specific type is correct", "Deploy in off-hours &mdash; proc takes 2-5 min, Tableau refresh must wait"]}, "ora": {"sum": "SP_POLICY_EXTRACT writes to POLICY_EXTRACT_STAGE, the Informatica source for m_Premium_Load. <strong>PII field insured_name is extracted here</strong> &mdash; verify masking applied downstream before Snowflake load.", "rows": [["POLICY_EXTRACT_STAGE", "Oracle", "Staging Table", "high", "Oracle DBA", "If proc fails, Informatica reads stale data from prior run"], ["Informatica m_Premium_Load", "Informatica", "ETL Mapping", "high", "ETL Team", "Reads POLICY_EXTRACT_STAGE &mdash; stale or empty = load failure"], ["insured_name (PII)", "Oracle", "PII Column", "high", "Privacy Officer", "PII extracted to staging &mdash; confirm masking applied downstream"]], "rem": ["Validate SP output: row count vs POLICY_MASTER WHERE status_cd IN (AC, PE)", "Confirm Informatica m_Premium_Load schedule runs AFTER SP_POLICY_EXTRACT completes", "PII audit: insured_name must be masked before Snowflake load &mdash; check downstream transforms", "Test p_policy_type parameter: ALL vs specific type filters correctly"]}};
+var SYS_COLORS = {"COBOL": "var(--purple)", "Informatica": "var(--coral)", "Python": "var(--blue)", "Snowflake": "var(--teal)", "Oracle": "var(--amber)", "External BI": "var(--green)", "External ML": "var(--amber)"};
+
+function runImpact() {
+  var sel = document.getElementById('impact-sel');
+  if (!sel) return;
+  var d = IMPACT_DB[sel.value];
+  if (!d) return;
+  var sumEl = document.getElementById('impact-summary');
+  sumEl.innerHTML = d.sum;
+  sumEl.style.display = 'block';
+  var tbody = document.getElementById('impact-tbody');
+  tbody.innerHTML = d.rows.map(function(r){
+    var sc = SYS_COLORS[r[1]] || 'var(--text2)';
+    return '<tr>' +
+      '<td><code>' + r[0] + '</code></td>' +
+      '<td class="sys"><span style="font-size:10px;padding:2px 6px;border-radius:4px;background:' + sc + '22;color:' + sc + '">' + r[1] + '</span></td>' +
+      '<td style="color:var(--text2);font-size:12px">' + r[2] + '</td>' +
+      '<td><span class="badge b-' + r[3] + '">' + r[3].toUpperCase() + '</span></td>' +
+      '<td class="own">' + r[4] + '</td>' +
+      '<td style="font-size:11px;color:var(--text2)">' + r[5] + '</td>' +
+      '</tr>';
+  }).join('');
+  document.getElementById('impact-table-wrap').style.display = 'block';
+  document.getElementById('rem-list').innerHTML = d.rem.map(function(r){ return '<li>' + r + '</li>'; }).join('');
+  document.getElementById('rem-card').style.display = 'block';
+}
+
+var FIELD_DB = {"clam_amt": {"label": "CT-CLAIM-AMT → FCT_CLAIMS.CLAIM_AMT_USD_NORMALIZED", "hops": [{"hop": 1, "field": "CT-CLAIM-AMT", "system": "CLMCPY01.cpy — IBM z/OS", "layer": "src", "layerLabel": "SOURCE", "type": "COBOL Field", "x": 8, "y": 60, "transform": "PIC 9(09)V99 COMP-3 · Binary packed decimal", "detail": "Field: CT-CLAIM-AMT\nLevel: 10 (within CT-AMOUNTS group)\nPicture: PIC 9(09)V99 COMP-3\nType: Binary packed decimal, 11 digits, 2 decimal places\nCopybook: CLMCPY01.cpy\nRecord: CLAIMS-TRANSACTION-RECORD\nSource VSAM: PROD.CLAIMS.MASTER.VSAM\n\nRead by: CLMPRC00.cbl via COPY CLMCPY01\nMOVE: CT-CLAIM-AMT → WS-CLAIM-AMT (working storage)\nCALL CURRCNV0: applies daily FX rate before write to flat file"}, {"hop": 2, "field": "CLMPRC00.cbl", "system": "COBOL Program — z/OS", "layer": "src", "layerLabel": "SOURCE", "type": "COBOL Program", "x": 165, "y": 60, "transform": "MOVE CT-CLAIM-AMT → WS-CLAIM-AMT · CALL CURRCNV0 (currency)", "detail": "Program: CLMPRC00\nSchedule: Daily 02:00 EST via CLMPRC00.jcl STEP010\n\nProcessing:\n  MOVE CT-CLAIM-AMT TO WS-CLAIM-AMT\n  CALL CURRCNV0 USING CT-CLAIM-AMT, CT-CURRENCY-CD, WS-CLAIM-AMT-USD\n  MOVE WS-CLAIM-AMT-USD TO WR-CLAIM-AMT-USD\n\nOutput: PROD.CLAIMS.EXTRACT.D[DATE] (RECFM=FB,LRECL=200)\nFTP Step: STEP030 copies extract to /etl/landing/claims/\n⚠ If CT-CLAIM-AMT renamed: MOVE statement breaks, recompile required"}, {"hop": 3, "field": "m_Policy_Claims", "system": "Informatica PowerCenter", "layer": "etl", "layerLabel": "ETL", "type": "Infa Mapping", "x": 322, "y": 60, "transform": "SQ source → EXP_CLEANSE_DATES null guard → FIL_VALID_CLAIMS → TGT", "detail": "Mapping: m_Policy_Claims (folder: CLAIMS_ETL)\nSource: SQ_CLAIMS_EXTRACT (flat file /etl/landing/claims/)\n\nEXP_CLEANSE_DATES expression:\n  CLAIM_AMT_CLEAN = IIF(ISNULL(IN_CLAIM_AMT) OR IN_CLAIM_AMT < 0, 0, IN_CLAIM_AMT)\n\nFIL_VALID_CLAIMS filter:\n  NOT ISNULL(POLICY_TYPE) AND CLAIM_AMT_CLEAN > 0\n\nConnector: CLAIM_AMT_CLEAN → TGT_FCT_CLAIMS.CLAIM_AMT_USD\n\n⚠ If CLAIM_AMT_USD field missing from flat file: mapping aborts entire run"}, {"hop": 4, "field": "normalize_amount()", "system": "Python — transform_claims.py", "layer": "etl", "layerLabel": "ETL", "type": "Python Function", "x": 480, "y": 60, "transform": "FX rate lookup → round(float(amt)*rate,2) → claim_amt_usd_normalized", "detail": "Function: normalize_amount()\nFile: transform_claims.py line 52\nArgs: amount (pd.Series), source_currency (pd.Series), fx_rates (dict)\n\nLogic:\n  if pd.isna(amt) or amt < 0: return 0.0\n  if ccy == \"USD\": return round(float(amt), 2)\n  rate = fx_rates.get(ccy, 1.0)  -- from REF.EXCHANGE_RATES Snowflake table\n  return round(float(amt) * rate, 2)\n\nOutput: claim_amt_usd_normalized, paid_amt_usd_normalized\nCalled from: run_pipeline() at line 118"}, {"hop": 5, "field": "FCT_CLAIMS.CLAIM_AMT_USD_NORMALIZED", "system": "Snowflake PROD_DW.CLAIMS", "layer": "dw", "layerLabel": "WAREHOUSE", "type": "Table Column", "x": 638, "y": 60, "transform": "NUMBER(13,2) · CLUSTER BY (LOSS_DATE, CLAIM_TYPE_CD)", "detail": "Table: PROD_DW.CLAIMS.FCT_CLAIMS\nColumn: CLAIM_AMT_USD_NORMALIZED\nType: NUMBER(13,2)\nDDL comment: \"Re-normalized by Python normalize_amount()\"\n\nDownstream:\n  → VW_CLAIMS_DASHBOARD.INCURRED_CLAIM_AMT\n  → SP_CLAIMS_SUMMARY SUM(CLAIM_AMT_USD_NORMALIZED)\n  → Tableau \"Incurred Claims $\" measure\n  → LOSS_RATIO = PAID_AMT_USD_NORMALIZED / CLAIM_AMT_USD_NORMALIZED\n\n⚠ If Python transform_version changes, historic values may need recalculation"}], "meta": {"field": "CT-CLAIM-AMT → CLAIM_AMT_USD_NORMALIZED", "source": "COBOL CLMCPY01.cpy (IBM z/OS Mainframe)", "dataType": "PIC 9(09)V99 COMP-3 → decimal(13,2) → NUMBER(13,2)", "totalHops": 5, "systems": 4, "consumers": 4, "owner": "Claims ETL Team", "lastChanged": "2024-06-12 (Python transform v2.4.1)", "pii": "Non-PII — financial amount field", "sox": "Yes — financial reporting measure", "gdpr": "Not personal data — aggregate only", "retention": "7 years (SOX)"}, "history": [{"date": "2024-06-12", "system": "Python", "change": "normalize_amount() v2.4.1: FX fallback changed to 1.0 (was 0 — caused NULLs for non-USD amounts)", "author": "dteam", "impact": "Medium — recalculation required"}, {"date": "2024-03-15", "system": "Informatica", "change": "EXP_CLEANSE_DATES: null guard updated to IIF(ISNULL OR <0, 0, amt)", "author": "rbrown", "impact": "Medium — data quality fix"}, {"date": "2023-11-01", "system": "Snowflake", "change": "FCT_CLAIMS: CLAIM_AMT_USD_NORMALIZED column added — new Python-normalized version alongside raw", "author": "dw-team", "impact": "Low — additive column"}, {"date": "2023-08-15", "system": "COBOL", "change": "CLMPRC00.cbl: CALL CURRCNV0 added — previously passed raw amount without currency conversion", "author": "jsmith", "impact": "Breaking — historic values differ from pre-change"}]}, "policy_no": {"label": "CT-POLICY-NO → FCT_CLAIMS.POLICY_ID_STD (PII traced)", "hops": [{"hop": 1, "field": "CT-POLICY-NO", "system": "CLMCPY01.cpy — z/OS (PII)", "layer": "src", "layerLabel": "SOURCE", "type": "COBOL Field (PII)", "x": 8, "y": 60, "transform": "PIC X(12) · PII: Quasi-identifier", "detail": "Field: CT-POLICY-NO\nLevel: 05 (CLAIMS-TRANSACTION-RECORD)\nPicture: PIC X(12)\nPII Classification: Quasi-identifier (policy number links to insured person)\nAlso defined as PM-POLICY-NO in POLCPY01.cpy\n\n⚠ PII: Renaming requires Data Privacy Officer sign-off"}, {"hop": 2, "field": "CLMPRC00.cbl", "system": "COBOL Program", "layer": "src", "layerLabel": "SOURCE", "type": "COBOL Program", "x": 165, "y": 60, "transform": "MOVE CT-POLICY-NO TO WR-POLICY-NO", "detail": "MOVE CT-POLICY-NO TO WR-POLICY-NO\n\nIn WS-EXTRACT-RECORD: 05 WR-POLICY-NO PIC X(12)\nWritten to CLMEXTRT flat file at byte position 17-28\nFTP to /etl/landing/claims/"}, {"hop": 3, "field": "m_Policy_Claims", "system": "Informatica PowerCenter", "layer": "etl", "layerLabel": "ETL", "type": "Infa Mapping", "x": 322, "y": 60, "transform": "POLICY_NO_TRIM = LTRIM(RTRIM(IN_POLICY_NO)) → LKP key", "detail": "Expression EXP_CLEANSE_DATES:\n  POLICY_NO_TRIM = LTRIM(RTRIM(IN_POLICY_NO))\n\nLookup LKP_POLICY_MASTER:\n  Condition: POLICY_NO_IN = POLICY_NO AND EFFECTIVE_DT <= SYSDATE\n  Returns: POLICY_TYPE, AGENT_CD, BRANCH_CD\n\n⚠ PII: Joins to Oracle POLICY_MASTER.POLICY_NO — both must be renamed together"}, {"hop": 4, "field": "standardize_policy_id()", "system": "Python — transform_claims.py", "layer": "etl", "layerLabel": "ETL", "type": "Python Function", "x": 480, "y": 60, "transform": "LTRIM/UPPER/strip special chars/pad to 12 → policy_id_std", "detail": "Function: standardize_policy_id() line 66\n\nLogic:\n  pid = str(pid).strip().upper()\n  pid = re.sub(r\"[^A-Z0-9\\-]\", \"\", pid)\n  return pid.ljust(12)[:12]\n\nOutput: policy_id_std\nNote: PII field — still contains policy number (quasi-identifier)"}, {"hop": 5, "field": "FCT_CLAIMS.POLICY_ID_STD", "system": "Snowflake PROD_DW.CLAIMS", "layer": "dw", "layerLabel": "WAREHOUSE", "type": "Column (PII)", "x": 638, "y": 60, "transform": "VARCHAR(12) · PII quasi-identifier · join key to DIM_POLICY", "detail": "Column: FCT_CLAIMS.POLICY_ID_STD\nType: VARCHAR(12)\nPII: Yes — quasi-identifier\n\nUsed as join key:\n  VW_CLAIMS_DASHBOARD: LEFT JOIN DIM_POLICY ON POLICY_ID_STD\n\nGDPR: Pseudonymized at aggregation boundary\nSP_CLAIMS_SUMMARY does NOT expose POLICY_ID_STD in output"}], "meta": {"field": "CT-POLICY-NO → POLICY_ID_STD", "source": "COBOL CLMCPY01.cpy PIC X(12)", "dataType": "PIC X(12) → VARCHAR(12) → VARCHAR(12)", "totalHops": 5, "systems": 4, "consumers": 3, "owner": "Claims ETL / Privacy Officer", "lastChanged": "2024-03-15", "pii": "PII — Quasi-identifier. Policy number links to insured person.", "sox": "Yes — links claims to premium revenue", "gdpr": "Pseudonymized at aggregation boundary.", "retention": "7 years (SOX)"}, "history": [{"date": "2024-03-15", "system": "Python", "change": "standardize_policy_id(): regex strip added for special chars (was stripping digits too)", "author": "dteam", "impact": "Breaking — some ID formats changed"}, {"date": "2023-12-01", "system": "Informatica", "change": "LKP_POLICY_MASTER: EFFECTIVE_DT condition added to prevent stale policy type lookups", "author": "rbrown", "impact": "Medium — more accurate policy type returned"}]}, "paid_amt": {"label": "CT-PAID-AMT → FCT_CLAIMS.LOSS_RATIO", "hops": [{"hop": 1, "field": "CT-PAID-AMT", "system": "CLMCPY01.cpy — IBM z/OS", "layer": "src", "layerLabel": "SOURCE", "type": "COBOL Field", "x": 8, "y": 60, "transform": "PIC 9(09)V99 COMP-3", "detail": "Field: CT-PAID-AMT\nLevel: 10 (within CT-AMOUNTS)\nPicture: PIC 9(09)V99 COMP-3\nSibling of CT-CLAIM-AMT and CT-RESERVE-AMT\n\nUsed together: LOSS_RATIO = CT-PAID-AMT / CT-CLAIM-AMT\nBoth must change together to preserve ratio integrity"}, {"hop": 2, "field": "CLMPRC00.cbl", "system": "COBOL Program", "layer": "src", "layerLabel": "SOURCE", "type": "COBOL Program", "x": 165, "y": 60, "transform": "CALL CURRCNV0 USING CT-PAID-AMT → WS-PAID-AMT-USD", "detail": "CALL CURRCNV0 USING CT-PAID-AMT, CT-CURRENCY-CD, WS-PAID-AMT-USD\nMOVE WS-PAID-AMT-USD TO WR-PAID-AMT-USD\n\nSame currency conversion path as CT-CLAIM-AMT"}, {"hop": 3, "field": "m_Policy_Claims", "system": "Informatica PowerCenter", "layer": "etl", "layerLabel": "ETL", "type": "Infa Mapping", "x": 322, "y": 60, "transform": "PAID_AMT_USD source field → TGT_FCT_CLAIMS.PAID_AMT_USD (direct)", "detail": "Source field: PAID_AMT_USD (decimal 13,2)\nNo expression transformation — direct pass-through\nConnector: PAID_AMT_USD → TGT_FCT_CLAIMS.PAID_AMT_USD"}, {"hop": 4, "field": "normalize_amount()", "system": "Python — transform_claims.py", "layer": "etl", "layerLabel": "ETL", "type": "Python Function", "x": 480, "y": 60, "transform": "Same FX normalization → paid_amt_usd_normalized", "detail": "Called in run_pipeline():\n  df[\"paid_amt_usd_normalized\"] = normalize_amount(df[\"paid_amt_usd\"], ...)\n\nSame FX rate as claim_amt — ratio preserved across conversion"}, {"hop": 5, "field": "FCT_CLAIMS.LOSS_RATIO", "system": "Snowflake PROD_DW.CLAIMS", "layer": "dw", "layerLabel": "WAREHOUSE", "type": "Derived Column", "x": 638, "y": 60, "transform": "LOSS_RATIO = PAID_AMT_USD_NORMALIZED / CLAIM_AMT_USD_NORMALIZED", "detail": "Column: LOSS_RATIO TYPE NUMBER(7,4)\nDerived by Python:\n  df[\"loss_ratio\"] = np.where(\n    df[\"claim_amt_usd_normalized\"] > 0,\n    df[\"paid_amt_usd_normalized\"] / df[\"claim_amt_usd_normalized\"],\n    np.nan )\n\nUsed by SP_CLAIMS_SUMMARY: AVG(fc.LOSS_RATIO)\nTableau: \"Avg Loss Ratio\" KPI\n⚠ Division safety: claim_amt=0 handled with np.where → NaN (not inf)"}], "meta": {"field": "CT-PAID-AMT → FCT_CLAIMS.LOSS_RATIO", "source": "COBOL CLMCPY01.cpy PIC 9(09)V99 COMP-3", "dataType": "PIC 9(09)V99 → decimal(13,2) → NUMBER(7,4) derived", "totalHops": 5, "systems": 3, "consumers": 3, "owner": "Claims ETL Team", "lastChanged": "2024-06-12", "pii": "Non-PII — financial amount", "sox": "Yes — loss ratio is key actuarial metric", "gdpr": "Not personal data", "retention": "7 years (SOX)"}, "history": [{"date": "2024-06-12", "system": "Python", "change": "Loss ratio: np.where guard added for zero claim_amt (previously produced inf, causing Tableau errors)", "author": "dteam", "impact": "Medium — data quality fix"}, {"date": "2024-01-10", "system": "Snowflake", "change": "LOSS_RATIO column added to FCT_CLAIMS — previously computed in SP only", "author": "dw-team", "impact": "Low — additive column"}]}, "loss_date": {"label": "CT-LOSS-DT → LOSS_DATE → CLAIM_AGE_BUCKET", "hops": [{"hop": 1, "field": "CT-LOSS-DT", "system": "CLMCPY01.cpy — IBM z/OS", "layer": "src", "layerLabel": "SOURCE", "type": "COBOL Field", "x": 8, "y": 60, "transform": "PIC 9(08) — YYYYMMDD numeric date", "detail": "Field: CT-LOSS-DT\nLevel: 10 (within CT-DATES)\nPicture: PIC 9(08) YYYYMMDD\nNote: NOT a DATE type — stored as integer YYYYMMDD\nConversion responsibility: Informatica EXP_CLEANSE_DATES"}, {"hop": 2, "field": "CLMPRC00.cbl", "system": "COBOL Program", "layer": "src", "layerLabel": "SOURCE", "type": "COBOL Program", "x": 165, "y": 60, "transform": "MOVE CT-LOSS-DT TO WR-LOSS-DT (numeric string, no conversion)", "detail": "MOVE CT-LOSS-DT TO WR-LOSS-DT\n\nNo date conversion in COBOL — passed as numeric YYYYMMDD string\nConversion responsibility: Informatica EXP_CLEANSE_DATES\n⚠ Invalid dates (e.g. 00000000) will cause TO_DATE() error in Informatica"}, {"hop": 3, "field": "EXP_CLEANSE_DATES", "system": "Informatica — m_Policy_Claims", "layer": "etl", "layerLabel": "ETL", "type": "Infa Expression", "x": 322, "y": 60, "transform": "TO_DATE(IN_LOSS_DT,\"YYYYMMDD\") → LOSS_DATE (date type)", "detail": "Transformation: EXP_CLEANSE_DATES\nExpression: LOSS_DATE = TO_DATE(IN_LOSS_DT,\"YYYYMMDD\")\n\nConverts: string \"20240315\" → DATE 2024-03-15\nNo null guard — invalid dates will fail mapping run\n⚠ Recommendation: add IIF(IS_DATE(IN_LOSS_DT,\"YYYYMMDD\"), TO_DATE(...), NULL)"}, {"hop": 4, "field": "derive_claim_age_bucket()", "system": "Python — transform_claims.py", "layer": "etl", "layerLabel": "ETL", "type": "Python Function", "x": 480, "y": 60, "transform": "(today - loss_date).days → 0-30D / 31-90D / 91-180D / 181-365D / 365D+", "detail": "Function: derive_claim_age_bucket() line 81\n\nLogic:\n  age_days = (today - pd.to_datetime(dt)).days\n  if age_days <= 30:  return \"0-30D\"\n  if age_days <= 90:  return \"31-90D\"\n  if age_days <= 180: return \"91-180D\"\n  if age_days <= 365: return \"181-365D\"\n  return \"365D+\"\n\nOutput: FCT_CLAIMS.CLAIM_AGE_BUCKET VARCHAR(10)\nNote: Recalculated every run — bucket shifts as claims age"}, {"hop": 5, "field": "FCT_CLAIMS.CLAIM_AGE_BUCKET", "system": "Snowflake PROD_DW.CLAIMS", "layer": "dw", "layerLabel": "WAREHOUSE", "type": "Derived Column", "x": 638, "y": 60, "transform": "VARCHAR(10) — 5 buckets: 0-30D, 31-90D, 91-180D, 181-365D, 365D+", "detail": "Column: CLAIM_AGE_BUCKET VARCHAR(10)\nDerived by Python derive_claim_age_bucket()\n\nValues: \"0-30D\", \"31-90D\", \"91-180D\", \"181-365D\", \"365D+\"\n\nUsed by VW_CLAIMS_DASHBOARD and Tableau age band charts\n⚠ No point-in-time snapshot preserved — recalculated every run"}], "meta": {"field": "CT-LOSS-DT → CLAIM_AGE_BUCKET", "source": "COBOL CLMCPY01.cpy PIC 9(08) YYYYMMDD", "dataType": "PIC 9(08) → DATE → VARCHAR(10) bucket", "totalHops": 5, "systems": 3, "consumers": 2, "owner": "Claims ETL Team", "lastChanged": "2024-01-10", "pii": "Non-PII — event date", "sox": "No", "gdpr": "Not personal data", "retention": "7 years (policy lifecycle)"}, "history": [{"date": "2024-01-10", "system": "Python", "change": "derive_claim_age_bucket(): 365D+ bucket added (was capped at 181-365D+ which lost distinction)", "author": "dteam", "impact": "Low — label change only"}, {"date": "2023-06-15", "system": "Informatica", "change": "EXP_CLEANSE_DATES: LOSS_DATE type conversion added — was previously passing as string to target", "author": "rbrown", "impact": "Breaking — type change in FCT_CLAIMS target column"}]}, "claimant": {"label": "CT-CLAIMANT-ID → CLAIMANT_KEY_MASKED (PII suppression)", "hops": [{"hop": 1, "field": "CT-CLAIMANT-ID", "system": "CLMCPY01.cpy — PII", "layer": "src", "layerLabel": "SOURCE", "type": "COBOL Field (PII)", "x": 8, "y": 60, "transform": "PIC X(15) — Direct Identifier (PII Class I)", "detail": "Field: CT-CLAIMANT-ID\nLevel: 10 (within CT-CLAIMANT-INFO)\nPicture: PIC X(15)\nPII Classification: Class I — Direct Identifier\nGDPR: Must be pseudonymized or suppressed before analytics layer\n\nSibling PII field: CT-CLAIMANT-NAME (PIC X(40))"}, {"hop": 2, "field": "m_Policy_Claims", "system": "Informatica PowerCenter", "layer": "etl", "layerLabel": "ETL", "type": "Infa Mapping", "x": 165, "y": 60, "transform": "CLAIMANT_ID → CLAIMANT_KEY target (raw — staging load only)", "detail": "Source: CLAIMANT_ID (string 15)\nTarget: TGT_FCT_CLAIMS.CLAIMANT_KEY (staging load — raw PII)\n\n⚠ PII loaded raw to FCT_CLAIMS.CLAIMANT_KEY\nMasking applied in Python post-load step\nDDL comment: \"Source: COBOL CT-CLAIMANT-ID (PII - masked in analytics)\""}, {"hop": 3, "field": "flag_pii_fields()", "system": "Python — transform_claims.py", "layer": "etl", "layerLabel": "ETL", "type": "Python Function (PII)", "x": 322, "y": 60, "transform": "str(x)[:3] + \"****\" + str(x)[-2:] — partial masking", "detail": "Function: flag_pii_fields() line 92\nClassified as PII handler by Discovery Agent\n\nLogic:\n  df[\"claimant_key_masked\"] = df[\"claimant_key\"].apply(\n    lambda x: str(x)[:3]+\"****\"+str(x)[-2:]\n    if pd.notna(x) and len(str(x))>5 else \"***\")\n\nExample: \"CLM-0012345\" → \"CLM****45\"\n⚠ Partial pseudonymization — consider full UUID tokenization for GDPR Article 25"}, {"hop": 4, "field": "FCT_CLAIMS.CLAIMANT_KEY_MASKED", "system": "Snowflake PROD_DW.CLAIMS", "layer": "dw", "layerLabel": "WAREHOUSE", "type": "Masked Column", "x": 480, "y": 60, "transform": "VARCHAR(15) — partially masked — analytics-safe", "detail": "Column: FCT_CLAIMS.CLAIMANT_KEY_MASKED VARCHAR(15)\nDDL comment: \"PII masked by Python flag_pii_fields()\"\n\nExample values: \"CLM****45\", \"CLI****78\"\n\nFCT_CLAIMS.CLAIMANT_KEY (raw) also stored for operational use only\nVW_CLAIMS_DASHBOARD does NOT expose raw CLAIMANT_KEY\n\nGDPR Article 25 (data minimisation): masked column used in all reports"}], "meta": {"field": "CT-CLAIMANT-ID → CLAIMANT_KEY_MASKED", "source": "COBOL CLMCPY01.cpy PIC X(15) Direct Identifier", "dataType": "PIC X(15) → VARCHAR(15) → VARCHAR(15) masked", "totalHops": 4, "systems": 3, "consumers": 1, "owner": "Privacy Officer / Claims ETL", "lastChanged": "2023-11-15", "pii": "PII Class I — Direct Identifier. Masked before analytics layer.", "sox": "No", "gdpr": "GDPR Art 25 data minimisation. Partial pseudonymization applied. Full tokenization recommended.", "retention": "Raw: 2 years (operational). Masked: 7 years (analytics)."}, "history": [{"date": "2023-11-15", "system": "Python", "change": "flag_pii_fields(): claimant_key masking added — claimant_key_masked column introduced", "author": "privacy-team", "impact": "Low — additive new column"}, {"date": "2023-11-15", "system": "Snowflake", "change": "FCT_CLAIMS: CLAIMANT_KEY_MASKED column added alongside raw CLAIMANT_KEY", "author": "dw-team", "impact": "Low — additive"}]}};
+
+var currentFieldKey = 'clam_amt';
+var currentView = 'flow';
+
+function setView(v, btn) {
+  currentView = v;
+  document.querySelectorAll('.fle-vbtn').forEach(function(b){ b.classList.remove('active'); });
+  if (btn) btn.classList.add('active');
+  var fv = document.getElementById('fle-view-flow');
+  var hv = document.getElementById('fle-view-hops');
+  var histv = document.getElementById('fle-view-history');
+  if (fv)    fv.style.display    = v === 'flow'    ? 'block' : 'none';
+  if (hv)    hv.style.display    = v === 'hops'    ? 'block' : 'none';
+  if (histv) histv.style.display = v === 'history' ? 'block' : 'none';
+}
+
+function loadFieldLineage() {
+  var sel = document.getElementById('fle-field-sel');
+  if (sel) currentFieldKey = sel.value;
+  var data = FIELD_DB[currentFieldKey];
+  if (!data) return;
+  renderFlowDiagram(data);
+  renderHopStrip(data);
+  renderVersionHistory(data);
+  renderMetaCards(data);
+  setView(currentView, document.getElementById('vbtn-' + currentView));
+}
+
+function renderFlowDiagram(data) {
+  var svg = document.getElementById('fle-svg');
+  if (!svg) return;
+  var hops = data.hops;
+  var lC = {src:'#7c6cf0', etl:'#f06060', dw:'#4da6ff', bi:'#40c080'};
+  var lB = {src:'#1e1a38', etl:'#2d1a1a', dw:'#0d1e38', bi:'#0d2218'};
+  var bands = [
+    {label:'SOURCE',x:0,w:152,col:'rgba(124,108,240,0.04)',bc:'rgba(124,108,240,0.15)'},
+    {label:'ETL / ELT',x:155,w:310,col:'rgba(240,96,96,0.04)',bc:'rgba(240,96,96,0.15)'},
+    {label:'WAREHOUSE',x:468,w:215,col:'rgba(77,166,255,0.04)',bc:'rgba(77,166,255,0.15)'},
+    {label:'BI / REPORTING',x:686,w:162,col:'rgba(64,192,128,0.04)',bc:'rgba(64,192,128,0.15)'},
+  ];
+  var s = '<defs><marker id="fa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#00d4a0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>';
+  bands.forEach(function(b){
+    s += '<rect x="'+b.x+'" y="0" width="'+b.w+'" height="420" fill="'+b.col+'" stroke="'+b.bc+'" stroke-width="0.5"/>';
+    s += '<text x="'+(b.x+b.w/2)+'" y="18" fill="'+b.bc+'" font-size="9" text-anchor="middle" font-weight="700" letter-spacing="0.07em">'+b.label+'</text>';
+  });
+  // Draw edges
+  for (var i = 0; i < hops.length - 1; i++) {
+    var a = hops[i], b = hops[i+1];
+    var ax = a.x+75, ay = a.y+27, bx = b.x, by = b.y+27;
+    s += '<line x1="'+ax+'" y1="'+ay+'" x2="'+bx+'" y2="'+by+'" stroke="#00d4a0" stroke-width="1.5" opacity="0.6" class="flow-line-active" marker-end="url(#fa)"/>';
+    var mx = (ax+bx)/2, my = Math.min(ay,by) - 10;
+    var short = a.transform.split('·')[0].trim().slice(0,30);
+    s += '<text x="'+mx+'" y="'+my+'" fill="#3a4a6a" font-size="9" text-anchor="middle">'+short+'</text>';
+  }
+  // Draw nodes
+  hops.forEach(function(h, i){
+    var c = lC[h.layer] || '#7c6cf0', bg = lB[h.layer] || '#1e1a38';
+    var fl = h.field.length > 18 ? h.field.slice(0,18) + '…' : h.field;
+    var sl = h.system.length > 24 ? h.system.slice(0,24) + '…' : h.system;
+    s += '<g class="gnode" data-hi="'+i+'" id="fle-node-'+i+'" onclick="selectHop(parseInt(this.dataset.hi))">'; 
+    s += '<rect x="'+h.x+'" y="'+h.y+'" width="150" height="54" rx="7" fill="'+bg+'" stroke="'+c+'" stroke-width="1.2"/>';
+    s += '<rect x="'+h.x+'" y="'+h.y+'" width="150" height="5" rx="3" fill="'+c+'" opacity="0.7"/>';
+    s += '<text x="'+(h.x+75)+'" y="'+(h.y+22)+'" fill="'+c+'" font-size="11" text-anchor="middle" font-weight="600" style="font-family:IBM Plex Mono,monospace">'+fl+'</text>';
+    s += '<text x="'+(h.x+75)+'" y="'+(h.y+36)+'" fill="'+c+'" opacity="0.7" font-size="9.5" text-anchor="middle">'+sl+'</text>';
+    s += '<text x="'+(h.x+75)+'" y="'+(h.y+49)+'" fill="'+c+'" opacity="0.5" font-size="9" text-anchor="middle">'+h.layerLabel+' · Hop '+h.hop+'</text>';
+    s += '</g>';
+  });
+  var maxX = Math.max.apply(null, hops.map(function(h){ return h.x; })) + 160;
+  var maxY = Math.max.apply(null, hops.map(function(h){ return h.y; })) + 80;
+  s += '<text x="'+(Math.min(maxX/2,430))+'" y="405" fill="#5a6477" font-size="11" text-anchor="middle">'+data.label+' · '+hops.length+' hops · '+data.meta.systems+' systems · Click any node for detail</text>';
+  svg.innerHTML = s;
+  svg.setAttribute('viewBox', '0 0 '+Math.max(860,maxX)+' '+Math.max(420,maxY+30));
+}
+
+var selectedHop = null;
+function selectHop(i) {
+  selectedHop = i;
+  var data = FIELD_DB[currentFieldKey];
+  var h = data.hops[i];
+  data.hops.forEach(function(_, j){
+    var n = document.getElementById('fle-node-' + j);
+    if (n) n.style.opacity = (j === i) ? '1' : '0.4';
+  });
+  var hd = document.getElementById('hop-detail');
+  if (hd) {
+    hd.style.display = 'block';
+    document.getElementById('hd-hop-title').textContent = 'Hop ' + h.hop + ': ' + h.field + ' — ' + h.system;
+    document.getElementById('hd-hop-body').innerHTML = h.detail.split('\n').map(function(l){
+      if (l.indexOf('⚠') === 0) return '<div style="color:var(--amber);margin:4px 0">' + l + '</div>';
+      return '<div style="margin:2px 0">' + l + '</div>';
+    }).join('');
+  }
+  document.querySelectorAll('.hop-card').forEach(function(c, j){ c.classList.toggle('selected', j === i); });
+  if (currentView === 'flow') setView('hops', document.getElementById('vbtn-hops'));
+}
+
+function renderHopStrip(data) {
+  var strip = document.getElementById('hop-strip');
+  if (!strip) return;
+  strip.innerHTML = data.hops.map(function(h, i){
+    return '<div class="hop-card" onclick="selectHop('+i+')">'+
+      '<div class="hop-num">Hop '+h.hop+' · '+h.layerLabel+'</div>'+
+      '<div class="hop-field">'+(h.field.length>16?h.field.slice(0,16)+'…':h.field)+'</div>'+
+      '<div class="hop-system">'+h.system.split(' — ')[0]+'</div>'+
+      '<div class="hop-transform"><span>'+h.type+'</span><br>'+h.transform.split('·')[0].trim().slice(0,40)+'</div>'+
+      '</div>';
+  }).join('');
+  var hd = document.getElementById('hop-detail');
+  if (hd) hd.style.display = 'none';
+}
+
+function renderVersionHistory(data) {
+  var tbody = document.getElementById('ver-body');
+  if (!tbody) return;
+  tbody.innerHTML = data.history.map(function(v){
+    var brk = v.impact.toLowerCase().indexOf('breaking') >= 0;
+    var bclass = brk ? 'b-high' : (v.impact.toLowerCase().indexOf('medium') >= 0 ? 'b-med' : 'b-low');
+    return '<tr>'+
+      '<td style="white-space:nowrap;color:var(--text2);font-size:11.5px">'+v.date+'</td>'+
+      '<td style="color:var(--text2);font-size:11.5px">'+v.system+'</td>'+
+      '<td class="ver-change'+(brk?' breaking':'')+'">'+v.change+'</td>'+
+      '<td style="color:var(--text3);font-size:11px">'+v.author+'</td>'+
+      '<td><span class="badge '+bclass+'">'+(brk?'BREAKING':v.impact.split(' ')[0])+'</span></td>'+
+      '</tr>';
+  }).join('');
+}
+
+function renderMetaCards(data) {
+  var m = data.meta;
+  var html = '<div class="fle-card">'+
+    '<div class="fle-card-title">Field metadata</div>'+
+    '<div class="fle-row"><span class="fle-key">Field</span><span class="fle-val teal">'+m.field+'</span></div>'+
+    '<div class="fle-row"><span class="fle-key">Ultimate source</span><span class="fle-val">'+m.source+'</span></div>'+
+    '<div class="fle-row"><span class="fle-key">Data type chain</span><span class="fle-val">'+m.dataType+'</span></div>'+
+    '<div class="fle-row"><span class="fle-key">Total hops</span><span class="fle-val">'+m.totalHops+'</span></div>'+
+    '<div class="fle-row"><span class="fle-key">Systems crossed</span><span class="fle-val">'+m.systems+'</span></div>'+
+    '<div class="fle-row"><span class="fle-key">Downstream consumers</span><span class="fle-val">'+m.consumers+'</span></div>'+
+    '<div class="fle-row"><span class="fle-key">Owner</span><span class="fle-val">'+m.owner+'</span></div>'+
+    '<div class="fle-row"><span class="fle-key">Last upstream change</span><span class="fle-val amber">'+m.lastChanged+'</span></div>'+
+    '</div>'+
+    '<div class="fle-card">'+
+    '<div class="fle-card-title">Compliance & governance</div>'+
+    '<div class="fle-row"><span class="fle-key">PII classification</span><span class="fle-val '+(m.pii.indexOf('Non')===0?'teal':'amber')+'">'+m.pii+'</span></div>'+
+    '<div class="fle-row"><span class="fle-key">SOX relevance</span><span class="fle-val '+(m.sox.indexOf('Yes')===0?'amber':'teal')+'">'+m.sox+'</span></div>'+
+    '<div class="fle-row"><span class="fle-key">GDPR treatment</span><span class="fle-val">'+m.gdpr+'</span></div>'+
+    '<div class="fle-row"><span class="fle-key">Data retention</span><span class="fle-val">'+m.retention+'</span></div>'+
+    '</div>';
+  ['fle-meta-cards','fle-meta-cards2','fle-meta-cards3'].forEach(function(id){
+    var el = document.getElementById(id); if (el) el.innerHTML = html;
+  });
+}
+
+// ═══ INIT ═══
+window.addEventListener('load', function(){
+  renderGraph('all');
+  loadFieldLineage();
+  runImpact();
+});
+
+</script>
+</body></html>
